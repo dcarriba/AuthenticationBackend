@@ -40,7 +40,7 @@ public class ProductRestController {
         if (productRepo.containsKey(id)) {
             return new ResponseEntity<>(productRepo.get(id), HttpStatus.OK);
         }
-        return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
