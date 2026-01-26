@@ -1,1 +1,2 @@
-# SoftwareArchiProject
+# StartSpring
+Minimal Spring REST project
