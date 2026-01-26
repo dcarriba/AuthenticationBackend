@@ -1,8 +1,10 @@
 package com.project.softwarearchi.model;
 
-public class Identity {
+import java.util.UUID;
+
+public class Credential {
     private String id;
-    private int uid;
+    private UUID uid;
 
     public String getId() {
         return id;
@@ -12,11 +14,11 @@ public class Identity {
         this.id = id;
     }
 
-    public int getUid() {
+    public UUID getUid() {
         return uid;
     }
 
-    public void setUid(int uid) {
+    public void setUid(UUID uid) {
         this.uid = uid;
     }
 
