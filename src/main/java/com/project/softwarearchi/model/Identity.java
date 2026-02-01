@@ -1,0 +1,59 @@
+package com.project.softwarearchi.model;
+
+import java.util.UUID;
+
+/**
+ * The {@link Identity} class represents "who" the user is. It contains an id and uid for user identification.
+ */
+public class Identity {
+    /** The id. */
+    private String id;
+    /** The automatically generated unique identifier. */
+    private final UUID uid;
+
+    /**
+     * The constructor of the {@link Identity} class.
+     */
+    public Identity() {
+        this.uid = UUID.randomUUID();
+    }
+
+    /**
+     * The constructor of the {@link Identity} class.
+     *
+     * @param id The id.
+     */
+    public Identity(String id) {
+        this.id = id;
+        this.uid = UUID.randomUUID();
+    }
+
+    /**
+     * @return The id.
+     */
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * @param id The id.
+     */
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    /**
+     * @return The automatically generated unique identifier.
+     */
+    public UUID getUid() {
+        return uid;
+    }
+
+    @Override
+    public String toString() {
+        return "Identity{" +
+                "id='" + id + '\'' +
+                ", uid=" + uid +
+                '}';
+    }
+}
