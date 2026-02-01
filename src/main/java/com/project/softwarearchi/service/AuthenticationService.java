@@ -4,10 +4,13 @@ import com.project.softwarearchi.model.Authority;
 import com.project.softwarearchi.model.Credential;
 import com.project.softwarearchi.model.Identity;
 import com.project.softwarearchi.model.Token;
+import com.project.softwarearchi.storage.UserStorage;
+import com.project.softwarearchi.storage.InMemoryUserStorage;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,12 +19,14 @@ import java.util.UUID;
  */
 @Service
 public class AuthenticationService {
-    
-    // In-memory storage (can be replaced with a database)
-    private final Map<Credential, Identity> identities = new HashMap<>();
-    private final Map<Credential, Authority> authorities = new HashMap<>();
+    private final UserStorage userStorage;
     private final Map<String, Token> tokens = new HashMap<>();
     private final Map<UUID, Credential> uidToCredentialMap = new HashMap<>();
+
+    @Autowired
+    public AuthenticationService(UserStorage userStorage) {
+        this.userStorage = userStorage;
+    }
 
     /**
      * Registers a new user with credential and password.
@@ -30,17 +35,13 @@ public class AuthenticationService {
      * @param password Password given by the user.
      */
     public Identity register(Credential credential, String password) {
-        if (identities.containsKey(credential)) {
+        if (userStorage.existsByCredential(credential)) {
             throw new IllegalArgumentException("User already exists");
         }
-
         Identity identity = new Identity(credential.getCredential());
         Authority authority = new Authority(password);
-
-        identities.put(credential, identity);
-        authorities.put(credential, authority);
+        userStorage.saveUser(credential, identity, authority);
         uidToCredentialMap.put(identity.getUid(), credential);
-
         return identity;
     }
 
@@ -52,20 +53,18 @@ public class AuthenticationService {
      * @return The generated token.
      */
     public Optional<Token> authenticate(Credential credential, String password) {
-        Identity identity = identities.get(credential);
-        Authority authority = authorities.get(credential);
-
-        if (identity == null || authority == null) {
+        Optional<Identity> identityOpt = userStorage.findIdentityByCredential(credential);
+        Optional<Authority> authorityOpt = userStorage.findAuthorityByCredential(credential);
+        if (identityOpt.isEmpty() || authorityOpt.isEmpty()) {
             return Optional.empty();
         }
-
+        Identity identity = identityOpt.get();
+        Authority authority = authorityOpt.get();
         if (!authority.verifyPassword(password)) {
             return Optional.empty();
         }
-
         Token token = new Token(identity.getUid());
         tokens.put(token.getTokenValue(), token);
-
         return Optional.of(token);
     }
 
@@ -89,9 +88,8 @@ public class AuthenticationService {
         if (token == null || !token.isValid()) {
             return Optional.empty();
         }
-
         Credential credential = uidToCredentialMap.get(token.getUid());
-        return Optional.ofNullable(identities.get(credential));
+        return userStorage.findIdentityByCredential(credential);
     }
 
     /**
@@ -109,6 +107,6 @@ public class AuthenticationService {
      * @param credential The credential given by the user.
      */
     public Optional<Identity> getIdentity(Credential credential) {
-        return Optional.ofNullable(identities.get(credential));
+        return userStorage.findIdentityByCredential(credential);
     }
 }
