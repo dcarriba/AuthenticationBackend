@@ -9,7 +9,7 @@ public class Identity {
     /** The id. */
     private String id;
     /** The automatically generated unique identifier. */
-    private final UUID uid;
+    private UUID uid;
 
     /**
      * The constructor of the {@link Identity} class.
@@ -26,6 +26,16 @@ public class Identity {
     public Identity(String id) {
         this.id = id;
         this.uid = UUID.randomUUID();
+    }
+
+    /**
+     * The constructor of the {@link Identity} class.
+     *
+     * @param id The id.
+     */
+    public Identity(String id, UUID uid) {
+        this.id = id;
+        this.uid = uid;
     }
 
     /**
@@ -47,6 +57,13 @@ public class Identity {
      */
     public UUID getUid() {
         return uid;
+    }
+
+    /**
+     * @param uid The automatically generated unique identifier.
+     */
+    public void setUid(UUID uid) {
+        this.uid = uid;
     }
 
     @Override

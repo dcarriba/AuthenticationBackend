@@ -8,13 +8,19 @@ import java.util.UUID;
  */
 public class Token {
     /** The automatically generated token value. */
-    private final String tokenValue;
+    private String tokenValue;
     /** The unique identifier of the user this token was attributed to. */
-    private final UUID uid;
+    private UUID uid;
     /** The token's creation time. */
-    private final LocalDateTime issuedAt;
+    private LocalDateTime issuedAt;
     /** The token's expiration time. */
-    private final LocalDateTime expiresAt;
+    private LocalDateTime expiresAt;
+
+    /**
+     * The constructor of the {@link Token} class.
+     */
+    public Token() {
+    }
 
     /**
      * The constructor of the {@link Token} class.
@@ -36,10 +42,24 @@ public class Token {
     }
 
     /**
+     * @param tokenValue The automatically generated token value.
+     */
+    public void setTokenValue(String tokenValue) {
+        this.tokenValue = tokenValue;
+    }
+
+    /**
      * @return The unique identifier of the user this token was attributed to.
      */
     public UUID getUid() {
         return uid;
+    }
+
+    /**
+     * @param uid The unique identifier of the user this token was attributed to.
+     */
+    public void setUid(UUID uid) {
+        this.uid = uid;
     }
 
     /**
@@ -50,10 +70,24 @@ public class Token {
     }
 
     /**
+     * @param issuedAt The token's creation time.
+     */
+    public void setIssuedAt(LocalDateTime issuedAt) {
+        this.issuedAt = issuedAt;
+    }
+
+    /**
      * @return The token's expiration time.
      */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
+    }
+
+    /**
+     * @param expiresAt The token's expiration time.
+     */
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
     }
 
     /**
