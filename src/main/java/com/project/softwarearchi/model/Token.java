@@ -1,20 +1,30 @@
 package com.project.softwarearchi.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
  * The {@link Token} class represents the proof of authentication. It is used to verify authenticated sessions.
  */
+@Entity
 public class Token {
     /** The automatically generated token value. */
+    @Id
     private String tokenValue;
-    /** The unique identifier of the user this token was attributed to. */
-    private UUID uid;
+
+    @ManyToOne
+    @JoinColumn(name = "uid", referencedColumnName = "uid")
+    private Identity identity;
     /** The token's creation time. */
     private LocalDateTime issuedAt;
     /** The token's expiration time. */
     private LocalDateTime expiresAt;
+
 
     /**
      * The constructor of the {@link Token} class.
@@ -27,9 +37,9 @@ public class Token {
      *
      * @param uid The unique identifier of the user the token will be attributed to.
      */
-    public Token(UUID uid) {
+    public Token(Identity identity) {
         this.tokenValue = UUID.randomUUID().toString();
-        this.uid = uid;
+        this.identity = identity;
         this.issuedAt = LocalDateTime.now();
         this.expiresAt = LocalDateTime.now().plusHours(24);
     }
@@ -48,18 +58,12 @@ public class Token {
         this.tokenValue = tokenValue;
     }
 
-    /**
-     * @return The unique identifier of the user this token was attributed to.
-     */
-    public UUID getUid() {
-        return uid;
+    public Identity getIdentity() {
+        return identity;
     }
 
-    /**
-     * @param uid The unique identifier of the user this token was attributed to.
-     */
-    public void setUid(UUID uid) {
-        this.uid = uid;
+    public void setIdentity(Identity identity) {
+        this.identity = identity;
     }
 
     /**
@@ -108,7 +112,7 @@ public class Token {
     public String toString() {
         return "Token{" +
                 "tokenValue='" + tokenValue + '\'' +
-                ", uid=" + uid +
+                ", identity=" + identity +
                 ", issuedAt=" + issuedAt +
                 ", expiresAt=" + expiresAt +
                 '}';

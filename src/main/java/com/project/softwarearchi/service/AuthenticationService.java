@@ -4,6 +4,7 @@ import com.project.softwarearchi.model.Authority;
 import com.project.softwarearchi.model.Credential;
 import com.project.softwarearchi.model.Identity;
 import com.project.softwarearchi.model.Token;
+import com.project.softwarearchi.repository.TokenRepository;
 import com.project.softwarearchi.storage.UserStorage;
 import com.project.softwarearchi.storage.InMemoryUserStorage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +21,9 @@ import java.util.UUID;
 @Service
 public class AuthenticationService {
     private final UserStorage userStorage;
-    private final Map<String, Token> tokens = new HashMap<>();
-    private final Map<UUID, Credential> uidToCredentialMap = new HashMap<>();
+
+    @Autowired
+    private TokenRepository tokenRepository;
 
     @Autowired
     public AuthenticationService(UserStorage userStorage) {
@@ -41,7 +43,6 @@ public class AuthenticationService {
         Identity identity = new Identity(credential.getCredential());
         Authority authority = new Authority(password);
         userStorage.saveUser(credential, identity, authority);
-        uidToCredentialMap.put(identity.getUid(), credential);
         return identity;
     }
 
@@ -63,8 +64,8 @@ public class AuthenticationService {
         if (!authority.verifyPassword(password)) {
             return Optional.empty();
         }
-        Token token = new Token(identity.getUid());
-        tokens.put(token.getTokenValue(), token);
+        Token token = new Token(identity);
+        tokenRepository.save(token);
         return Optional.of(token);
     }
 
@@ -74,8 +75,9 @@ public class AuthenticationService {
      * @return If the token is valid.
      */
     public boolean validateToken(String tokenValue) {
-        Token token = tokens.get(tokenValue);
-        return token != null && token.isValid();
+        return tokenRepository.findById(tokenValue)
+                .map(Token::isValid)
+                .orElse(false);
     }
 
     /**
@@ -84,12 +86,8 @@ public class AuthenticationService {
      * @param tokenValue The token value.
      */
     public Optional<Identity> getIdentityFromToken(String tokenValue) {
-        Token token = tokens.get(tokenValue);
-        if (token == null || !token.isValid()) {
-            return Optional.empty();
-        }
-        Credential credential = uidToCredentialMap.get(token.getUid());
-        return userStorage.findIdentityByCredential(credential);
+        return tokenRepository.findById(tokenValue)
+                .map(Token::getIdentity);
     }
 
     /**
@@ -98,9 +96,8 @@ public class AuthenticationService {
      * @param tokenValue The token value.
      */
     public void logout(String tokenValue) {
-        tokens.remove(tokenValue);
+        tokenRepository.deleteById(tokenValue);
     }
-
     /**
      * Gets the identity using a credential.
      *

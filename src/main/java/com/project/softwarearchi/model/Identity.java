@@ -1,20 +1,28 @@
 package com.project.softwarearchi.model;
 
+import jakarta.persistence.*;
+
+import java.util.Collection;
 import java.util.UUID;
 
 /**
  * The {@link Identity} class represents "who" the user is. It contains an id and uid for user identification.
  */
+@Entity
 public class Identity {
     /** The id. */
     private String id;
     /** The automatically generated unique identifier. */
+    @Id
     private UUID uid;
+
+    @OneToMany(mappedBy = "uid", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<Token> tokens;
 
     /**
      * The constructor of the {@link Identity} class.
      */
-    public Identity() {
+    protected Identity() {
         this.uid = UUID.randomUUID();
     }
 
