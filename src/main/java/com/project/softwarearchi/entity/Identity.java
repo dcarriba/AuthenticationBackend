@@ -1,5 +1,6 @@
-package com.project.softwarearchi.model;
+package com.project.softwarearchi.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.Collection;
@@ -12,11 +13,23 @@ import java.util.UUID;
 public class Identity {
     /** The id. */
     private String id;
+
     /** The automatically generated unique identifier. */
     @Id
     private UUID uid;
 
-    @OneToMany(mappedBy = "uid", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "authority_id", referencedColumnName = "id")
+    @JsonIgnore
+    private Authority authority;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "credential", referencedColumnName = "credential")
+    @JsonIgnore
+    private Credential credential;
+
+    @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private Collection<Token> tokens;
 
     /**
@@ -72,6 +85,34 @@ public class Identity {
      */
     public void setUid(UUID uid) {
         this.uid = uid;
+    }
+
+    /**
+     * @return The authority.
+     */
+    public Authority getAuthority() {
+        return authority;
+    }
+
+    /**
+     * @param authority The authority.
+     */
+    public void setAuthority(Authority authority) {
+        this.authority = authority;
+    }
+
+    /**
+     * @return The credential.
+     */
+    public Credential getCredential() {
+        return credential;
+    }
+
+    /**
+     * @param credential The credential.
+     */
+    public void setCredential(Credential credential) {
+        this.credential = credential;
     }
 
     @Override

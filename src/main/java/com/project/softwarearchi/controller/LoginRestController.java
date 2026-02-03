@@ -1,8 +1,8 @@
 package com.project.softwarearchi.controller;
 
-import com.project.softwarearchi.model.Credential;
-import com.project.softwarearchi.model.Identity;
-import com.project.softwarearchi.model.Token;
+import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.Identity;
+import com.project.softwarearchi.entity.Token;
 import com.project.softwarearchi.service.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

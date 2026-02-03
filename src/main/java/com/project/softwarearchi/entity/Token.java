@@ -1,4 +1,4 @@
-package com.project.softwarearchi.model;
+package com.project.softwarearchi.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -20,11 +20,12 @@ public class Token {
     @ManyToOne
     @JoinColumn(name = "uid", referencedColumnName = "uid")
     private Identity identity;
+
     /** The token's creation time. */
     private LocalDateTime issuedAt;
+
     /** The token's expiration time. */
     private LocalDateTime expiresAt;
-
 
     /**
      * The constructor of the {@link Token} class.
@@ -35,7 +36,7 @@ public class Token {
     /**
      * The constructor of the {@link Token} class.
      *
-     * @param uid The unique identifier of the user the token will be attributed to.
+     * @param identity The unique identifier of the user the token will be attributed to.
      */
     public Token(Identity identity) {
         this.tokenValue = UUID.randomUUID().toString();
@@ -58,10 +59,16 @@ public class Token {
         this.tokenValue = tokenValue;
     }
 
+    /**
+     * @return The identity.
+     */
     public Identity getIdentity() {
         return identity;
     }
 
+    /**
+     * @param identity The identity.
+     */
     public void setIdentity(Identity identity) {
         this.identity = identity;
     }

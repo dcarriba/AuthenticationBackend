@@ -1,4 +1,7 @@
-package com.project.softwarearchi.model;
+package com.project.softwarearchi.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
 import java.util.Objects;
 
@@ -6,8 +9,10 @@ import java.util.Objects;
  * The {@link Credential} class represents "what" the user provides for authentication. It contains a simple string
  * credential (e.g. username, email, etc.)
  */
+@Entity
 public class Credential {
-    /** The credential provided by the user (e.g. username, email, etc.) */
+    /** The credential provided by the user (username or email) */
+    @Id
     private String credential;
 
     /**

@@ -1,12 +1,19 @@
 package com.project.softwarearchi.repository;
 
-import com.project.softwarearchi.model.Token;
-import com.project.softwarearchi.model.Identity;
+import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.entity.Identity;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.repository.CrudRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
-public interface TokenRepository extends CrudRepository<Token, String> {
+public interface TokenRepository extends CrudRepository<@NonNull Token, @NonNull String> {
     List<Token> findByIdentity(Identity identity);
-
+    List<Token> findByIdentity_Uid(UUID uid);
+    Optional<Token> findByTokenValue(String tokenValue);
+    List<Token> findByExpiresAtAfter(LocalDateTime now);
+    List<Token> findByIdentity_UidAndExpiresAtAfter(UUID uid, LocalDateTime now);
 }

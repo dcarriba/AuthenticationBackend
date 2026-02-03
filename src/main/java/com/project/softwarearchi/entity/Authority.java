@@ -1,4 +1,9 @@
-package com.project.softwarearchi.model;
+package com.project.softwarearchi.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -8,7 +13,13 @@ import java.util.Base64;
  * The {@link Authority} class represents "how" to authenticate. It contains the password and provides password hashing
  * and verification.
  */
+@Entity
 public class Authority {
+    /** The primary key identifier. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    
     /** The stored hashed password. */
     private String hashedPassword;
 
