@@ -17,8 +17,9 @@ public class Token {
     @Id
     private String tokenValue;
 
+    /** The token's associated identity. */
     @ManyToOne
-    @JoinColumn(name = "uid", referencedColumnName = "uid")
+    @JoinColumn(name = "identity_uid", referencedColumnName = "uid")
     private Identity identity;
 
     /** The token's creation time. */

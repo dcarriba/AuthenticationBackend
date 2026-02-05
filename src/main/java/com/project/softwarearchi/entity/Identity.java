@@ -7,27 +7,26 @@ import java.util.Collection;
 import java.util.UUID;
 
 /**
- * The {@link Identity} class represents "who" the user is. It contains an id and uid for user identification.
+ * The {@link Identity} class represents "who" the user is. It contains a unique identifier for user identification.
  */
 @Entity
 public class Identity {
-    /** The id. */
-    private String id;
-
     /** The automatically generated unique identifier. */
     @Id
     private UUID uid;
 
+    /** The identity's associated authority (i.e. password). */
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "authority_id", referencedColumnName = "id")
     @JsonIgnore
     private Authority authority;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "credential", referencedColumnName = "credential")
+    /** The identity's associated credentials. */
+    @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private Credential credential;
+    private Collection<Credential> credentials;
 
+    /** The identity's associated tokens. */
     @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private Collection<Token> tokens;
@@ -35,42 +34,17 @@ public class Identity {
     /**
      * The constructor of the {@link Identity} class.
      */
-    protected Identity() {
+    public Identity() {
         this.uid = UUID.randomUUID();
     }
 
     /**
      * The constructor of the {@link Identity} class.
      *
-     * @param id The id.
+     * @param uid The unique identifier.
      */
-    public Identity(String id) {
-        this.id = id;
-        this.uid = UUID.randomUUID();
-    }
-
-    /**
-     * The constructor of the {@link Identity} class.
-     *
-     * @param id The id.
-     */
-    public Identity(String id, UUID uid) {
-        this.id = id;
+    public Identity(UUID uid) {
         this.uid = uid;
-    }
-
-    /**
-     * @return The id.
-     */
-    public String getId() {
-        return id;
-    }
-
-    /**
-     * @param id The id.
-     */
-    public void setId(String id) {
-        this.id = id;
     }
 
     /**
@@ -102,24 +76,31 @@ public class Identity {
     }
 
     /**
-     * @return The credential.
+     * @return The credentials.
      */
-    public Credential getCredential() {
-        return credential;
+    public Collection<Credential> getCredentials() {
+        return credentials;
     }
 
     /**
-     * @param credential The credential.
+     * @param credentials The credentials.
      */
-    public void setCredential(Credential credential) {
-        this.credential = credential;
+    public void setCredentials(Collection<Credential> credentials) {
+        this.credentials = credentials;
+    }
+
+    public Collection<Token> getTokens() {
+        return tokens;
+    }
+
+    public void setTokens(Collection<Token> tokens) {
+        this.tokens = tokens;
     }
 
     @Override
     public String toString() {
         return "Identity{" +
-                "id='" + id + '\'' +
-                ", uid=" + uid +
+                "uid=" + uid +
                 '}';
     }
 }

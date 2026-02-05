@@ -1,7 +1,6 @@
 package com.project.softwarearchi.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.util.Objects;
 
@@ -11,9 +10,19 @@ import java.util.Objects;
  */
 @Entity
 public class Credential {
-    /** The credential provided by the user (username or email) */
+    /** The auto-generated primary key. */
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    /** The credential (username or email or etc.) provided by the user. */
+    @Column(unique = true, nullable = false)
     private String credential;
+
+    /** The credential's associated identity. */
+    @ManyToOne
+    @JoinColumn(name = "identity_uid", referencedColumnName = "uid")
+    private Identity identity;
 
     /**
      * The constructor of the {@link Credential} class.
@@ -31,6 +40,20 @@ public class Credential {
     }
 
     /**
+     * @return The auto-generated ID.
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * @param id The auto-generated ID.
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    /**
      * @return The credential provided by the user.
      */
     public String getCredential() {
@@ -42,6 +65,20 @@ public class Credential {
      */
     public void setCredential(String credential) {
         this.credential = credential;
+    }
+
+    /**
+     * @return The associated identity (may be null for invalid credentials).
+     */
+    public Identity getIdentity() {
+        return identity;
+    }
+
+    /**
+     * @param identity The associated identity.
+     */
+    public void setIdentity(Identity identity) {
+        this.identity = identity;
     }
 
     @Override
@@ -60,7 +97,8 @@ public class Credential {
     @Override
     public String toString() {
         return "Credential{" +
-                "credential='" + credential + '\'' +
+                "id=" + id +
+                ", credential='" + credential + '\'' +
                 '}';
     }
 }

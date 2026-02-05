@@ -8,6 +8,5 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface IdentityRepository extends CrudRepository<@NonNull Identity, @NonNull UUID> {
-    Optional<Identity> findById(String id);
-    Optional<Identity> findByCredential_Credential(String credential);
+    Optional<Identity> findByCredentials_Credential(String credential);
 }

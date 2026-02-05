@@ -37,23 +37,24 @@ public class AuthenticationService {
      * @param password Password given by the user.
      */
     public Identity register(Credential credential, String password) {
-        if (credentialRepository.existsById(credential.getCredential())) {
+        if (credentialRepository.findByCredential(credential.getCredential()).isPresent()) {
             throw new IllegalArgumentException("User already exists");
         }
-        
-        // Create and save credential
-        Credential savedCredential = credentialRepository.save(credential);
         
         // Create and save authority
         Authority authority = new Authority(password);
         Authority savedAuthority = authorityRepository.save(authority);
         
-        // Create and save identity with relationships
-        Identity identity = new Identity(credential.getCredential());
-        identity.setCredential(savedCredential);
+        // Create and save identity
+        Identity identity = new Identity();
         identity.setAuthority(savedAuthority);
-        
-        return identityRepository.save(identity);
+        Identity savedIdentity = identityRepository.save(identity);
+
+        // Create and save credential
+        credential.setIdentity(savedIdentity);
+        credentialRepository.save(credential);
+
+        return savedIdentity;
     }
 
     /**
@@ -64,7 +65,7 @@ public class AuthenticationService {
      * @return The generated token.
      */
     public Optional<Token> authenticate(Credential credential, String password) {
-        Optional<Identity> identityOpt = identityRepository.findByCredential_Credential(credential.getCredential());
+        Optional<Identity> identityOpt = identityRepository.findByCredentials_Credential(credential.getCredential());
         
         if (identityOpt.isEmpty()) {
             return Optional.empty();
@@ -117,6 +118,6 @@ public class AuthenticationService {
      * @param credential The credential given by the user.
      */
     public Optional<Identity> getIdentity(Credential credential) {
-        return identityRepository.findByCredential_Credential(credential.getCredential());
+        return identityRepository.findByCredentials_Credential(credential.getCredential());
     }
 }

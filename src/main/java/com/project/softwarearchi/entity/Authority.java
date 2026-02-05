@@ -15,7 +15,7 @@ import java.util.Base64;
  */
 @Entity
 public class Authority {
-    /** The primary key identifier. */
+    /** The auto-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
@@ -36,6 +36,20 @@ public class Authority {
      */
     public Authority(String password) {
         this.hashedPassword = hashPassword(password);
+    }
+
+    /**
+     * @return The auto-generated ID.
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * @param id The auto-generated ID.
+     */
+    public void setId(Long id) {
+        this.id = id;
     }
 
     /**
