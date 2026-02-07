@@ -40,6 +40,17 @@ public class Credential {
     }
 
     /**
+     * The constructor of the {@link Credential} class.
+     *
+     * @param credential The credential provided by the user.
+     * @param identity The identity to associate with this credential.
+     */
+    public Credential(String credential, Identity identity) {
+        this.credential = credential;
+        identity.addCredential(this);
+    }
+
+    /**
      * @return The auto-generated ID.
      */
     public Long getId() {

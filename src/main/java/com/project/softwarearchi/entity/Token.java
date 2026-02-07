@@ -37,13 +37,13 @@ public class Token {
     /**
      * The constructor of the {@link Token} class.
      *
-     * @param identity The unique identifier of the user the token will be attributed to.
+     * @param identity The identity to associate with this token.
      */
     public Token(Identity identity) {
         this.tokenValue = UUID.randomUUID().toString();
-        this.identity = identity;
         this.issuedAt = LocalDateTime.now();
         this.expiresAt = LocalDateTime.now().plusHours(24);
+        identity.addToken(this);
     }
 
     /**

@@ -4,12 +4,12 @@ import com.project.softwarearchi.entity.Authority;
 import com.project.softwarearchi.entity.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
-import com.project.softwarearchi.repository.AuthorityRepository;
 import com.project.softwarearchi.repository.CredentialRepository;
 import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -17,12 +17,10 @@ import java.util.Optional;
  * The {@link AuthenticationService} class is a service to handle authentication operations.
  */
 @Service
+@Transactional
 public class AuthenticationService {
     @Autowired
     private IdentityRepository identityRepository;
-    
-    @Autowired
-    private AuthorityRepository authorityRepository;
     
     @Autowired
     private CredentialRepository credentialRepository;
@@ -41,20 +39,16 @@ public class AuthenticationService {
             throw new IllegalArgumentException("User already exists");
         }
         
-        // Create and save authority
-        Authority authority = new Authority(password);
-        Authority savedAuthority = authorityRepository.save(authority);
-        
-        // Create and save identity
+        // Create identity with authority
         Identity identity = new Identity();
-        identity.setAuthority(savedAuthority);
-        Identity savedIdentity = identityRepository.save(identity);
-
-        // Create and save credential
-        credential.setIdentity(savedIdentity);
-        credentialRepository.save(credential);
-
-        return savedIdentity;
+        Authority authority = new Authority(password);
+        identity.setAuthority(authority);
+        
+        // Associate the identity to the credential
+        identity.addCredential(credential);
+        
+        // Save
+        return identityRepository.save(identity);
     }
 
     /**
@@ -78,8 +72,12 @@ public class AuthenticationService {
             return Optional.empty();
         }
         
+        // Create token with the associated identity
         Token token = new Token(identity);
-        tokenRepository.save(token);
+        
+        // Save
+        identityRepository.save(identity);
+        
         return Optional.of(token);
     }
 
@@ -112,6 +110,7 @@ public class AuthenticationService {
     public void logout(String tokenValue) {
         tokenRepository.deleteById(tokenValue);
     }
+
     /**
      * Gets the identity using a credential.
      *

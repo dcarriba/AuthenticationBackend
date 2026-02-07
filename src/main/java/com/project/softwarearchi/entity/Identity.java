@@ -3,7 +3,9 @@ package com.project.softwarearchi.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.UUID;
 
 /**
@@ -21,15 +23,15 @@ public class Identity {
     @JsonIgnore
     private Authority authority;
 
-    /** The identity's associated credentials. */
+    /** The credentials where this identity is associated to. */
     @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private Collection<Credential> credentials;
+    private final Collection<Credential> credentials = new ArrayList<>();
 
-    /** The identity's associated tokens. */
+    /** The tokens where this identity is associated to. */
     @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private Collection<Token> tokens;
+    private final Collection<Token> tokens = new ArrayList<>();
 
     /**
      * The constructor of the {@link Identity} class.
@@ -76,25 +78,57 @@ public class Identity {
     }
 
     /**
-     * @return The credentials.
+     * @return An unmodifiable view of the credentials.
      */
     public Collection<Credential> getCredentials() {
-        return credentials;
+        return Collections.unmodifiableCollection(credentials);
     }
 
     /**
-     * @param credentials The credentials.
+     * Associates the identity to the given credential.
+     *
+     * @param credential The credential.
      */
-    public void setCredentials(Collection<Credential> credentials) {
-        this.credentials = credentials;
+    public void addCredential(Credential credential) {
+        credentials.add(credential);
+        credential.setIdentity(this);
     }
 
+    /**
+     * Removes the association of the identity to the given credential.
+     *
+     * @param credential The credential to remove.
+     */
+    public void removeCredential(Credential credential) {
+        credentials.remove(credential);
+        credential.setIdentity(null);
+    }
+
+    /**
+     * @return An unmodifiable view of the tokens.
+     */
     public Collection<Token> getTokens() {
-        return tokens;
+        return Collections.unmodifiableCollection(tokens);
     }
 
-    public void setTokens(Collection<Token> tokens) {
-        this.tokens = tokens;
+    /**
+     * Associates the identity to the given token.
+     *
+     * @param token The token.
+     */
+    public void addToken(Token token) {
+        tokens.add(token);
+        token.setIdentity(this);
+    }
+
+    /**
+     * Removes the association of the identity to the given token.
+     *
+     * @param token The token.
+     */
+    public void removeToken(Token token) {
+        tokens.remove(token);
+        token.setIdentity(null);
     }
 
     @Override
