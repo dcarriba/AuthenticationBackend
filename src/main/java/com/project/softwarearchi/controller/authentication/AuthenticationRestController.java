@@ -1,9 +1,9 @@
-package com.project.softwarearchi.controller;
+package com.project.softwarearchi.controller.authentication;
 
-import com.project.softwarearchi.entity.Credential;
-import com.project.softwarearchi.entity.Identity;
-import com.project.softwarearchi.entity.Token;
-import com.project.softwarearchi.service.AuthenticationService;
+import com.project.softwarearchi.entity.authentication.Credential;
+import com.project.softwarearchi.entity.authentication.Identity;
+import com.project.softwarearchi.entity.authentication.Token;
+import com.project.softwarearchi.service.authentication.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +15,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/auth")
-public class LoginRestController {
+public class AuthenticationRestController {
     
     @Autowired
     private AuthenticationService authenticationService;

@@ -1,12 +1,12 @@
-package com.project.softwarearchi.service;
+package com.project.softwarearchi.service.authentication;
 
-import com.project.softwarearchi.entity.Authority;
-import com.project.softwarearchi.entity.Credential;
-import com.project.softwarearchi.entity.Identity;
-import com.project.softwarearchi.entity.Token;
-import com.project.softwarearchi.repository.CredentialRepository;
-import com.project.softwarearchi.repository.IdentityRepository;
-import com.project.softwarearchi.repository.TokenRepository;
+import com.project.softwarearchi.entity.authentication.Authority;
+import com.project.softwarearchi.entity.authentication.Credential;
+import com.project.softwarearchi.entity.authentication.Identity;
+import com.project.softwarearchi.entity.authentication.Token;
+import com.project.softwarearchi.repository.authentication.CredentialRepository;
+import com.project.softwarearchi.repository.authentication.IdentityRepository;
+import com.project.softwarearchi.repository.authentication.TokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

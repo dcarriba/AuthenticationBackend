@@ -1,4 +1,4 @@
-package com.project.softwarearchi.entity;
+package com.project.softwarearchi.entity.authentication;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

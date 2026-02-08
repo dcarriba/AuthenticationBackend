@@ -1,6 +1,6 @@
-package com.project.softwarearchi.repository;
+package com.project.softwarearchi.repository.authentication;
 
-import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.authentication.Credential;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.repository.CrudRepository;
 
