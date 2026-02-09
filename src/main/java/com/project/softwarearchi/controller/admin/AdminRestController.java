@@ -1,8 +1,6 @@
 package com.project.softwarearchi.controller.admin;
 
-
-import com.project.softwarearchi.entity.authentication.Credential;
-import com.project.softwarearchi.entity.authentication.Identity;
+import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,7 +17,16 @@ public class AdminRestController {
     @Autowired
     private AuthenticationService authenticationService;
 
-
+    // TODO: verify if the user doing this request is actually an admin.
+    //  The admin will have to login using username = admin and password = admin to receive its token
+    //  verify if the token provided in the post request is a token of an admin identity
+    // TODO: a default admin identity needs to exist where:
+    //  username = admin, authority_password = admin, credential_group = Group.ADMIN
+    /**
+     * Register a new user
+     * POST /admin/userregister
+     * Body: { "username": "username", "password": "password" }
+     */
     @PostMapping("/userregister")
     public ResponseEntity<?> userRegister(@RequestBody Map<String, String> request) {
         try {
@@ -44,7 +51,14 @@ public class AdminRestController {
                     .body("Registration failed: " + e.getMessage());
         }
     }
-//
+
+    // TODO: user deletion
+    //  needs same admin verification as userRegister needs
+    /**
+     * Delete an existing user
+     * DELETE /admin/userdelete
+     * Body: { "username": "username"}
+     */
 //    @DeleteMapping("userdelete")
 //    public ResponseEntity<?> userDelete(@RequestBody Map<String, String> request){
 //        try {
@@ -70,6 +84,5 @@ public class AdminRestController {
 //        }
 //    }
 //
+
 }
-
-

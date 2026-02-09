@@ -1,4 +1,4 @@
-package com.project.softwarearchi.entity.authentication;
+package com.project.softwarearchi.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -16,8 +16,11 @@ public class Identity {
     /** The automatically generated unique identifier. */
     @Id
     private UUID uid;
+
+    /** The username of the identity. */
     private String username;
 
+    // TODO: have multiple authorities and authority types
     /** The identity's associated authority (i.e. password). */
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "authority_id", referencedColumnName = "id")
@@ -49,11 +52,23 @@ public class Identity {
     public Identity(UUID uid) {
         this.uid = uid;
     }
+
+    /**
+     * The constructor of the {@link Identity} class.
+     *
+     * @param username The username of the identity.
+     */
     public Identity (String username){
         this.uid = UUID.randomUUID();
         this.username = username;
     }
 
+    /**
+     * The constructor of the {@link Identity} class.
+     *
+     * @param username The username of the identity.
+     * @param uid The unique identifier.
+     */
     public Identity(String username, UUID uid) {
         this.username = username;
         this.uid = uid;
@@ -73,6 +88,20 @@ public class Identity {
         this.uid = uid;
     }
 
+    /**
+     * @return The username of the identity.
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /**
+     * @param username The username of the identity.
+     */
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
     /**
      * @return The authority.
      */
@@ -139,20 +168,6 @@ public class Identity {
     public void removeToken(Token token) {
         tokens.remove(token);
         token.setIdentity(null);
-    }
-
-    /**
-     * @return username
-     */
-    public String getUsername() {
-        return username;
-    }
-
-    /**
-     * @param username
-     */
-    public void setUsername(String username) {
-        this.username = username;
     }
 
     @Override

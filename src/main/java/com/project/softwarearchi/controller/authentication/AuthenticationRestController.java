@@ -1,8 +1,7 @@
 package com.project.softwarearchi.controller.authentication;
 
-import com.project.softwarearchi.entity.authentication.Credential;
-import com.project.softwarearchi.entity.authentication.Identity;
-import com.project.softwarearchi.entity.authentication.Token;
+import com.project.softwarearchi.entity.Identity;
+import com.project.softwarearchi.entity.Token;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @RestController
@@ -19,8 +19,6 @@ public class AuthenticationRestController {
     
     @Autowired
     private AuthenticationService authenticationService;
-
-
 
     /**
      * Login - authenticate user and get token
@@ -97,18 +95,23 @@ public class AuthenticationRestController {
     @GetMapping("/identity/{username}")
     public ResponseEntity<?> getIdentity(@PathVariable String username,
                                          @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        Optional<Identity> identity = Optional.empty();
+
         // Simple token validation from Authorization header
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             if (!authenticationService.validateToken(token)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
             }
+            identity = authenticationService.getIdentityFromToken(token);
         }
 
-        Optional<Identity> identity = authenticationService.getIdentity(username);
-        
         if (identity.isPresent()) {
-            return ResponseEntity.ok(identity.get());
+            if (Objects.equals(username, identity.get().getUsername())) {
+                return ResponseEntity.ok(identity.get());
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
+            }
         } else {
             return ResponseEntity.notFound().build();
         }

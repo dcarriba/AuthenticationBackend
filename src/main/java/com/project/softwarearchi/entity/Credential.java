@@ -1,13 +1,13 @@
-package com.project.softwarearchi.entity.authentication;
+package com.project.softwarearchi.entity;
 
 import com.project.softwarearchi.model.Group;
 import jakarta.persistence.*;
 
-import java.util.Objects;
-
 /**
  * The {@link Credential} class represents "what" the user has, role/access definitions
- *
+ * <p>
+ * TODO: maybe add more fields than just group to define role/access definitions (?)
+ *  or maybe add classes implementing Group (?)
  */
 @Entity
 public class Credential {
@@ -16,13 +16,10 @@ public class Credential {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @Enumerated()
-    @Column(name = "group_id", nullable = false)
-    private Group group_id;
-
-    /** The credential (username or email or etc.) provided by the user. */
-    @Column(unique = true, nullable = false)
-    private String credential;
+    /** The credential group */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "user_group", nullable = false)
+    private Group group;
 
     /** The credential's associated identity. */
     @ManyToOne
@@ -30,7 +27,7 @@ public class Credential {
     private Identity identity;
 
     /**
-     * The constructor of the {@link Credential} class.
+     * The default constructor of the {@link Credential} class (required by JPA).
      */
     public Credential() {
     }
@@ -38,20 +35,21 @@ public class Credential {
     /**
      * The constructor of the {@link Credential} class.
      *
-     * @param credential The credential provided by the user.
+     * @param identity The identity to associate with this credential.
      */
-    public Credential(String credential) {
-        this.credential = credential;
+    public Credential(Identity identity) {
+        this.group = Group.USER;
+        identity.addCredential(this);
     }
 
     /**
      * The constructor of the {@link Credential} class.
      *
-     * @param credential The credential provided by the user.
      * @param identity The identity to associate with this credential.
+     * @param group The credential group
      */
-    public Credential(String credential, Identity identity) {
-        this.credential = credential;
+    public Credential(Identity identity, Group group) {
+        this.group = group;
         identity.addCredential(this);
     }
 
@@ -70,17 +68,17 @@ public class Credential {
     }
 
     /**
-     * @return The credential provided by the user.
+     * @return The credential group
      */
-    public String getCredential() {
-        return credential;
+    public Group getGroup() {
+        return group;
     }
 
     /**
-     * @param credential The credential provided by the user.
+     * @param group The credential group
      */
-    public void setCredential(String credential) {
-        this.credential = credential;
+    public void setGroup(Group group) {
+        this.group = group;
     }
 
     /**
@@ -97,32 +95,12 @@ public class Credential {
         this.identity = identity;
     }
 
-    public Group getGroup_id() {
-        return group_id;
-    }
-
-    public void setGroup_id(Group group_id) {
-        this.group_id = group_id;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Credential that = (Credential) o;
-        return Objects.equals(credential, that.credential);
-    }
-
-    @Override
-    public int hashCode() {
-        return credential != null ? credential.hashCode() : 0;
-    }
-
     @Override
     public String toString() {
         return "Credential{" +
                 "id=" + id +
-                ", credential='" + credential + '\'' +
+                ", group=" + group +
+                ", identity=" + identity +
                 '}';
     }
 }

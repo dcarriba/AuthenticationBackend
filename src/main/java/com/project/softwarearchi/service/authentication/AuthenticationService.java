@@ -1,12 +1,11 @@
 package com.project.softwarearchi.service.authentication;
 
-import com.project.softwarearchi.entity.authentication.Authority;
-import com.project.softwarearchi.entity.authentication.Credential;
-import com.project.softwarearchi.entity.authentication.Identity;
-import com.project.softwarearchi.entity.authentication.Token;
-import com.project.softwarearchi.repository.authentication.CredentialRepository;
-import com.project.softwarearchi.repository.authentication.IdentityRepository;
-import com.project.softwarearchi.repository.authentication.TokenRepository;
+import com.project.softwarearchi.entity.Authority;
+import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.Identity;
+import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.repository.IdentityRepository;
+import com.project.softwarearchi.repository.TokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +20,7 @@ import java.util.Optional;
 public class AuthenticationService {
     @Autowired
     private IdentityRepository identityRepository;
-    
-    @Autowired
-    private CredentialRepository credentialRepository;
-    
+
     @Autowired
     private TokenRepository tokenRepository;
 
@@ -43,18 +39,18 @@ public class AuthenticationService {
         Identity identity = new Identity(username);
         Authority authority = new Authority(password);
         identity.setAuthority(authority);
-        
-        // Associate the identity to the credential
-        //identity.addCredential(credential);
 
-        // Save
+        // Create default credential - don't save separately, let cascade handle it
+        new Credential(identity);
+
+        // Save identity (cascades to authority and credential)
         return identityRepository.save(identity);
     }
 
     /**
      * Authenticates user and generates token.
      *
-     * @param username The credential given by the user.
+     * @param username The username given by the user.
      * @param password The password given by the user.
      * @return The generated token.
      */
@@ -72,11 +68,8 @@ public class AuthenticationService {
             return Optional.empty();
         }
         
-        // Create token with the associated identity
+        // Create token - cascade will save it when transaction commits
         Token token = new Token(identity);
-        
-        // Save
-        identityRepository.save(identity);
         
         return Optional.of(token);
     }
@@ -112,9 +105,9 @@ public class AuthenticationService {
     }
 
     /**
-     * Gets the identity using a credential.
+     * Gets the identity using a username.
      *
-     * @param credential The credential given by the user.
+     * @param username The username given by the user.
      */
     public Optional<Identity> getIdentity(String username) {
         return identityRepository.findByUsername(username);
