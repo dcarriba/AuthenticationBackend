@@ -1,12 +1,13 @@
 package com.project.softwarearchi.entity.authentication;
 
+import com.project.softwarearchi.model.Group;
 import jakarta.persistence.*;
 
 import java.util.Objects;
 
 /**
- * The {@link Credential} class represents "what" the user provides for authentication. It contains a simple string
- * credential (e.g. username, email, etc.)
+ * The {@link Credential} class represents "what" the user has, role/access definitions
+ *
  */
 @Entity
 public class Credential {
@@ -14,6 +15,10 @@ public class Credential {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+
+    @Enumerated()
+    @Column(name = "group_id", nullable = false)
+    private Group group_id;
 
     /** The credential (username or email or etc.) provided by the user. */
     @Column(unique = true, nullable = false)
@@ -90,6 +95,14 @@ public class Credential {
      */
     public void setIdentity(Identity identity) {
         this.identity = identity;
+    }
+
+    public Group getGroup_id() {
+        return group_id;
+    }
+
+    public void setGroup_id(Group group_id) {
+        this.group_id = group_id;
     }
 
     @Override
