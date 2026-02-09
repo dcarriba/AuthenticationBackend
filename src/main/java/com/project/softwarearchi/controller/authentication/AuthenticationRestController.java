@@ -20,53 +20,22 @@ public class AuthenticationRestController {
     @Autowired
     private AuthenticationService authenticationService;
 
-    /**
-     * Register a new user
-     * POST /auth/register
-     * Body: { "credential": "username", "password": "password" }
-     */
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
-        try {
-            String credentialStr = request.get("credential");
-            String password = request.get("password");
-            
-            if (credentialStr == null || password == null) {
-                return ResponseEntity.badRequest().body("Credential and password are required");
-            }
 
-            Credential credential = new Credential(credentialStr);
-            Identity identity = authenticationService.register(credential, password);
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "User registered successfully");
-            response.put("identity", identity);
-            
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Registration failed: " + e.getMessage());
-        }
-    }
 
     /**
      * Login - authenticate user and get token
      * POST /auth/login
-     * Body: { "credential": "username", "password": "password" }
+     * Body: { "username": "username", "password": "password" }
      */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-        String credentialStr = request.get("credential");
+        String username = request.get("username");
         String password = request.get("password");
         
-        if (credentialStr == null || password == null) {
-            return ResponseEntity.badRequest().body("Credential and password are required");
+        if (username == null || password == null) {
+            return ResponseEntity.badRequest().body("Username and password are required");
         }
-
-        Credential credential = new Credential(credentialStr);
-        Optional<Token> token = authenticationService.authenticate(credential, password);
+        Optional<Token> token = authenticationService.authenticate(username, password);
         
         if (token.isPresent()) {
             Map<String, Object> response = new HashMap<>();
@@ -125,8 +94,8 @@ public class AuthenticationRestController {
      * Get identity by credential
      * GET /auth/identity/{credentialStr}
      */
-    @GetMapping("/identity/{credentialStr}")
-    public ResponseEntity<?> getIdentity(@PathVariable String credentialStr, 
+    @GetMapping("/identity/{username}")
+    public ResponseEntity<?> getIdentity(@PathVariable String username,
                                          @RequestHeader(value = "Authorization", required = false) String authHeader) {
         // Simple token validation from Authorization header
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
@@ -136,8 +105,7 @@ public class AuthenticationRestController {
             }
         }
 
-        Credential credential = new Credential(credentialStr);
-        Optional<Identity> identity = authenticationService.getIdentity(credential);
+        Optional<Identity> identity = authenticationService.getIdentity(username);
         
         if (identity.isPresent()) {
             return ResponseEntity.ok(identity.get());

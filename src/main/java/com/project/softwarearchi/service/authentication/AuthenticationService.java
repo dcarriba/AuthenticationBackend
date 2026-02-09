@@ -31,22 +31,22 @@ public class AuthenticationService {
     /**
      * Registers a new user with credential and password.
      *
-     * @param credential Credential given by the user.
+     * @param username Username given by the user.
      * @param password Password given by the user.
      */
-    public Identity register(Credential credential, String password) {
-        if (credentialRepository.findByCredential(credential.getCredential()).isPresent()) {
+    public Identity register(String username, String password) {
+        if (identityRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("User already exists");
         }
         
         // Create identity with authority
-        Identity identity = new Identity();
+        Identity identity = new Identity(username);
         Authority authority = new Authority(password);
         identity.setAuthority(authority);
         
         // Associate the identity to the credential
-        identity.addCredential(credential);
-        
+        //identity.addCredential(credential);
+
         // Save
         return identityRepository.save(identity);
     }
@@ -54,12 +54,12 @@ public class AuthenticationService {
     /**
      * Authenticates user and generates token.
      *
-     * @param credential The credential given by the user.
+     * @param username The credential given by the user.
      * @param password The password given by the user.
      * @return The generated token.
      */
-    public Optional<Token> authenticate(Credential credential, String password) {
-        Optional<Identity> identityOpt = identityRepository.findByCredentials_Credential(credential.getCredential());
+    public Optional<Token> authenticate(String username, String password) {
+        Optional<Identity> identityOpt = identityRepository.findByUsername(username);
         
         if (identityOpt.isEmpty()) {
             return Optional.empty();
@@ -116,7 +116,7 @@ public class AuthenticationService {
      *
      * @param credential The credential given by the user.
      */
-    public Optional<Identity> getIdentity(Credential credential) {
-        return identityRepository.findByCredentials_Credential(credential.getCredential());
+    public Optional<Identity> getIdentity(String username) {
+        return identityRepository.findByUsername(username);
     }
 }
