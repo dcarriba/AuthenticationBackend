@@ -50,6 +50,7 @@ public class Identity {
         this.uid = uid;
     }
     public Identity (String username){
+        this.uid = UUID.randomUUID();
         this.username = username;
     }
 
