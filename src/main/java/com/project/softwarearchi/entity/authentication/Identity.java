@@ -16,6 +16,7 @@ public class Identity {
     /** The automatically generated unique identifier. */
     @Id
     private UUID uid;
+    private String username;
 
     /** The identity's associated authority (i.e. password). */
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -46,6 +47,14 @@ public class Identity {
      * @param uid The unique identifier.
      */
     public Identity(UUID uid) {
+        this.uid = uid;
+    }
+    public Identity (String username){
+        this.username = username;
+    }
+
+    public Identity(String username, UUID uid) {
+        this.username = username;
         this.uid = uid;
     }
 
@@ -129,6 +138,20 @@ public class Identity {
     public void removeToken(Token token) {
         tokens.remove(token);
         token.setIdentity(null);
+    }
+
+    /**
+     * @return username
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /**
+     * @param username
+     */
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     @Override
