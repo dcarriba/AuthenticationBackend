@@ -40,10 +40,9 @@ public class AuthenticationService {
         Authority authority = new Authority(password);
         identity.setAuthority(authority);
 
-        // Create default credential - don't save separately, let cascade handle it
+        // Create default credential for the identity
         new Credential(identity);
 
-        // Save identity (cascades to authority and credential)
         return identityRepository.save(identity);
     }
 
@@ -68,7 +67,6 @@ public class AuthenticationService {
             return Optional.empty();
         }
         
-        // Create token - cascade will save it when transaction commits
         Token token = new Token(identity);
         
         return Optional.of(token);
