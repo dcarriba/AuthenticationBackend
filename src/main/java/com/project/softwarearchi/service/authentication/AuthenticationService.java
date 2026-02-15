@@ -4,6 +4,7 @@ import com.project.softwarearchi.entity.Authority;
 import com.project.softwarearchi.entity.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,6 +102,23 @@ public class AuthenticationService {
     public void logout(String tokenValue) {
         tokenRepository.deleteById(tokenValue);
     }
+        /**
+         * Registers a new user with credential, password and group.
+         *
+         * @param username Username given by the user.
+         * @param password Password given by the user.
+         * @param group Group to assign to the user.
+         */
+        public Identity registerWithGroup(String username, String password, Group group) {
+            if (identityRepository.findByUsername(username).isPresent()) {
+                throw new IllegalArgumentException("User already exists");
+            }
+            Identity identity = new Identity(username);
+            Authority authority = new Authority(password);
+            identity.setAuthority(authority);
+            new Credential(identity, group);
+            return identityRepository.save(identity);
+        }
 
     /**
      * Gets the identity using a username.
@@ -110,4 +128,28 @@ public class AuthenticationService {
     public Optional<Identity> getIdentity(String username) {
         return identityRepository.findByUsername(username);
     }
+
+
+    /**
+     * @param token
+     * @return boolean if user with this token has admin credentials
+     */
+    public boolean isAdminToken(String token) {
+        Optional<Identity> identity = getIdentityFromToken(token);
+        return identity.isPresent() && identity.get().hasAdminCredential();
+    }
+    /**
+     * @param username
+     * delete a user if user exist
+     * @return boolean if user has been deleted or not
+     */
+    public boolean deleteUser(String username) {
+        Optional<Identity> identityOpt = getIdentity(username);
+        if (identityOpt.isPresent()) {
+            identityRepository.delete(identityOpt.get());
+            return true;
+        }
+        return false;
+    }
+
 }

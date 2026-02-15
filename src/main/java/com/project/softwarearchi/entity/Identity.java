@@ -1,6 +1,8 @@
 package com.project.softwarearchi.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.project.softwarearchi.model.Group;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -121,6 +123,17 @@ public class Identity {
      */
     public Collection<Credential> getCredentials() {
         return Collections.unmodifiableCollection(credentials);
+    }
+
+    public Group getCredentialGroup() {
+    return credentials.stream()
+            .findFirst()
+            .map(Credential::getGroup)
+            .orElse(null);
+    }
+
+    public boolean hasAdminCredential() {
+    return credentials.stream().anyMatch(c -> Group.ADMIN.equals(c.getGroup()));
     }
 
     /**
