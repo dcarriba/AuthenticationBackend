@@ -35,7 +35,7 @@ public abstract class Credential {
     public Credential() {
     }
 
-    
+
     /**
      * The constructor of the {@link Credential} class.
      *

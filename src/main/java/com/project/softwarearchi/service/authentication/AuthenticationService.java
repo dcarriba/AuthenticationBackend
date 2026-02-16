@@ -120,9 +120,11 @@ public class AuthenticationService {
             identity.setAuthority(authority);
             if (group == Group.USER){
                 new UserCredential(identity);
+                System.out.println("USER cree");
+
             } else if (group == Group.ADMIN)  {
                 new AdminCredential(identity);
-
+                System.out.println("ADMIN cree");
             }
             return identityRepository.save(identity);
         }

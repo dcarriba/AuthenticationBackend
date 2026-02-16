@@ -32,13 +32,17 @@ public class AdminRestController {
      */
     @PostMapping("/userregister")
     public ResponseEntity<?> userRegister(
-            @RequestHeader("Authorization") String token,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody Map<String, String> request) {
         try {
             // Vérification admin
-            if (!authenticationService.isAdminToken(token)) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                String token = authHeader.substring(7);
+                if (!authenticationService.isAdminToken(token)) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+                }
             }
+
 
             String username = request.get("username");
             String password = request.get("password");
