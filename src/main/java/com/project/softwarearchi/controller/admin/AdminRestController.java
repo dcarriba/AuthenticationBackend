@@ -82,17 +82,20 @@ public class AdminRestController {
    * HEADER : "Authorization: TOKEN"
    * BODY : {"username":"USER"}
    * 
-   * @param token
+   * @param authHeader
    * @param request
    * @return
    */
     @DeleteMapping("/userdelete")
     public ResponseEntity<?> deleteUser(
-            @RequestHeader("Authorization") String token,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody Map<String, String> request) {
         // Vérifie que le token est admin
-        if (!authenticationService.isAdminToken(token)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            if (!authenticationService.isAdminToken(token)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+            }
         }
         String username = request.get("username");
         if (username == null) {
