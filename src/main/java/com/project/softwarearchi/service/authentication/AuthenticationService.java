@@ -1,9 +1,10 @@
 package com.project.softwarearchi.service.authentication;
 
-import com.project.softwarearchi.entity.Authority;
+import com.project.softwarearchi.entity.authority.Authority;
 import com.project.softwarearchi.entity.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.entity.authority.PasswordAuthority;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
@@ -38,7 +39,7 @@ public class AuthenticationService {
         
         // Create identity with authority
         Identity identity = new Identity(username);
-        Authority authority = new Authority(password);
+        Authority authority = new PasswordAuthority(password);
         identity.setAuthority(authority);
 
         // Create default credential for the identity
@@ -64,7 +65,7 @@ public class AuthenticationService {
         Identity identity = identityOpt.get();
         Authority authority = identity.getAuthority();
         
-        if (authority == null || !authority.verifyPassword(password)) {
+        if (authority == null || !authority.verify(password)) {
             return Optional.empty();
         }
         
@@ -114,7 +115,7 @@ public class AuthenticationService {
                 throw new IllegalArgumentException("User already exists");
             }
             Identity identity = new Identity(username);
-            Authority authority = new Authority(password);
+            Authority authority = new PasswordAuthority(password);
             identity.setAuthority(authority);
             new Credential(identity, group);
             return identityRepository.save(identity);

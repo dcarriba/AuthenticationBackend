@@ -1,55 +1,33 @@
-package com.project.softwarearchi.entity;
+package com.project.softwarearchi.entity.authority;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
-/**
- * The {@link Authority} class represents "how" to authenticate. It contains the password and provides password hashing
- * and verification.
- */
 @Entity
-public class Authority {
-    /** The auto-generated primary key. */
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
-    
+@DiscriminatorValue("PASSWORD")
+public class PasswordAuthority extends Authority {
     /** The stored hashed password. */
     private String hashedPassword;
 
     /**
-     * The constructor of the {@link Authority} class.
+     * The default constructor of the {@link PasswordAuthority} class (required by JPA).
      */
-    public Authority() {
+    public PasswordAuthority() {
+        super();
     }
 
     /**
-     * The constructor of the {@link Authority} class.
+     * The constructor of the {@link PasswordAuthority} class.
      *
      * @param password The password provided by the user.
      */
-    public Authority(String password) {
+    public PasswordAuthority(String password) {
+        super();
         this.hashedPassword = hashPassword(password);
-    }
-
-    /**
-     * @return The auto-generated ID.
-     */
-    public Long getId() {
-        return id;
-    }
-
-    /**
-     * @param id The auto-generated ID.
-     */
-    public void setId(Long id) {
-        this.id = id;
     }
 
     /**
@@ -85,17 +63,22 @@ public class Authority {
     /**
      * Verifies if the provided password matches the stored hashed password.
      *
-     * @param passwordToVerify password to verify.
+     * @param object The password to verify (must be a String).
      * @return if the provided password matches the stored hashed password.
+     * @throws IllegalArgumentException if credentials is not a String.
      */
-    public boolean verifyPassword(String passwordToVerify) {
+    @Override
+    public boolean verify(Object object) {
+        if (!(object instanceof String passwordToVerify)) {
+            throw new IllegalArgumentException("Password credentials must be a String");
+        }
         String hashedInput = hashPassword(passwordToVerify);
         return hashedInput.equals(this.hashedPassword);
     }
 
     @Override
     public String toString() {
-        return "Authority{" +
+        return "PasswordAuthority{" +
                 "hashedPassword='" + hashedPassword + '\'' +
                 '}';
     }

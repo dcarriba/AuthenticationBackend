@@ -1,8 +1,9 @@
 package com.project.softwarearchi;
 
-import com.project.softwarearchi.entity.Authority;
+import com.project.softwarearchi.entity.authority.Authority;
 import com.project.softwarearchi.entity.Credential;
 import com.project.softwarearchi.entity.Identity;
+import com.project.softwarearchi.entity.authority.PasswordAuthority;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -17,7 +18,7 @@ public class SoftwareArchiProjectApplication {
 		return args -> {
 			if (identityRepository.findByUsername("admin").isEmpty()) {
 				Identity admin = new Identity("admin");
-				admin.setAuthority(new Authority("admin"));
+				admin.setAuthority(new PasswordAuthority("admin"));
 				admin.addCredential(new Credential(admin, Group.ADMIN));
 				identityRepository.save(admin);
 				System.out.println("Admin user created: admin/admin");
