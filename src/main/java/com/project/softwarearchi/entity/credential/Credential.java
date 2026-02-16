@@ -35,16 +35,7 @@ public abstract class Credential {
     public Credential() {
     }
 
-    /**
-     * The constructor of the {@link Credential} class.
-     *
-     * @param identity The identity to associate with this credential.
-     */
-    public Credential(Identity identity) {
-        this.group = Group.USER;
-        identity.addCredential(this);
-    }
-
+    
     /**
      * The constructor of the {@link Credential} class.
      *
