@@ -44,7 +44,7 @@ public class AuthenticationRestController {
             return ResponseEntity.ok(response);
         } else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid credential or password");
+                    .body("Invalid username or password");
         }
     }
 

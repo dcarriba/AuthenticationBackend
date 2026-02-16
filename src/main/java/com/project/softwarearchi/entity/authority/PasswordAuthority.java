@@ -1,5 +1,6 @@
 package com.project.softwarearchi.entity.authority;
 
+import com.project.softwarearchi.entity.Identity;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -14,7 +15,7 @@ public class PasswordAuthority extends Authority {
     private String hashedPassword;
 
     /**
-     * The default constructor of the {@link PasswordAuthority} class (required by JPA).
+     * The default constructor of the {@link PasswordAuthority} class.
      */
     public PasswordAuthority() {
         super();
@@ -23,10 +24,11 @@ public class PasswordAuthority extends Authority {
     /**
      * The constructor of the {@link PasswordAuthority} class.
      *
+     * @param identity The identity to associate with this authority.
      * @param password The password provided by the user.
      */
-    public PasswordAuthority(String password) {
-        super();
+    public PasswordAuthority(Identity identity, String password) {
+        super(identity);
         this.hashedPassword = hashPassword(password);
     }
 

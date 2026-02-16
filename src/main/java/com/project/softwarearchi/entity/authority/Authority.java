@@ -1,5 +1,6 @@
 package com.project.softwarearchi.entity.authority;
 
+import com.project.softwarearchi.entity.Identity;
 import jakarta.persistence.*;
 
 /**
@@ -15,10 +16,24 @@ public abstract class Authority {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    /** The authority's associated identity. */
+    @ManyToOne
+    @JoinColumn(name = "identity_uid", referencedColumnName = "uid")
+    private Identity identity;
+
     /**
-     * The constructor of the {@link Authority} class.
+     * The default constructor of the {@link Authority} class.
      */
     public Authority() {
+    }
+
+    /**
+     * The constructor of the {@link Authority} class.
+     *
+     * @param identity The identity to associate with this authority.
+     */
+    public Authority(Identity identity) {
+        identity.addAuthority(this);
     }
 
     /**
@@ -33,6 +48,14 @@ public abstract class Authority {
      */
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Identity getIdentity() {
+        return identity;
+    }
+
+    public void setIdentity(Identity identity) {
+        this.identity = identity;
     }
 
     /**

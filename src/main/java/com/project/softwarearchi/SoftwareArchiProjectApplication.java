@@ -11,20 +11,21 @@ import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 public class SoftwareArchiProjectApplication {
+
 	@Bean
 	public CommandLineRunner initAdmin(IdentityRepository identityRepository) {
 		return args -> {
 			if (identityRepository.findByUsername("admin").isEmpty()) {
 				Identity admin = new Identity("admin");
-				admin.setAuthority(new PasswordAuthority("admin"));
-				admin.addCredential(new AdminCredential(admin));
+                new PasswordAuthority(admin, "admin");
+				new AdminCredential(admin);
 				identityRepository.save(admin);
-				System.out.println("Admin user created: admin/admin");
+				System.out.println("Admin identity created: username=admin, password=admin");
 			}
 		};
 	}
+
 	public static void main(String[] args) {
 		SpringApplication.run(SoftwareArchiProjectApplication.class, args);
 	}
-
 }

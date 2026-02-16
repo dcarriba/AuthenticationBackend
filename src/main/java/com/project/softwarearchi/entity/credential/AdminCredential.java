@@ -10,13 +10,10 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue("ADMIN")
 public class AdminCredential extends Credential {
 
-    public AdminCredential(Identity identity){
-        super(identity,Group.ADMIN);
-        System.out.println("ADMIN cree");
-
+    public AdminCredential() {
     }
 
-    public AdminCredential() {
-
+    public AdminCredential(Identity identity){
+        super(identity, Group.ADMIN);
     }
 }

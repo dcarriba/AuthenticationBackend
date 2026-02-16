@@ -4,7 +4,6 @@ import com.project.softwarearchi.entity.credential.AdminCredential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
 import com.project.softwarearchi.entity.credential.UserCredential;
-import com.project.softwarearchi.entity.authority.Authority;
 import com.project.softwarearchi.entity.authority.PasswordAuthority;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
@@ -38,13 +37,36 @@ public class AuthenticationService {
             throw new IllegalArgumentException("User already exists");
         }
         
-        // Create identity with authority
+        // Create identity and authority
         Identity identity = new Identity(username);
-        Authority authority = new PasswordAuthority(password);
-        identity.setAuthority(authority);
+        new PasswordAuthority(identity, password);
 
         // Create default credential for the identity
         new UserCredential(identity);
+
+        return identityRepository.save(identity);
+    }
+
+    /**
+     * Registers a new user with credential, password and group.
+     *
+     * @param username Username given by the user.
+     * @param password Password given by the user.
+     * @param group Group to assign to the user.
+     */
+    public Identity registerWithGroup(String username, String password, Group group) {
+        if (identityRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("User already exists");
+        }
+
+        Identity identity = new Identity(username);
+        new PasswordAuthority(identity, password);
+
+        if (group == Group.USER){
+            new UserCredential(identity);
+        } else if (group == Group.ADMIN)  {
+            new AdminCredential(identity);
+        }
 
         return identityRepository.save(identity);
     }
@@ -64,7 +86,11 @@ public class AuthenticationService {
         }
         
         Identity identity = identityOpt.get();
-        Authority authority = identity.getAuthority();
+        PasswordAuthority authority = identity.getAuthorities().stream()
+                .filter(auth -> auth instanceof PasswordAuthority)
+                .map(auth -> (PasswordAuthority) auth)
+                .findFirst()
+                .orElse(null);
         
         if (authority == null || !authority.verify(password)) {
             return Optional.empty();
@@ -104,30 +130,6 @@ public class AuthenticationService {
     public void logout(String tokenValue) {
         tokenRepository.deleteById(tokenValue);
     }
-        /**
-         * Registers a new user with credential, password and group.
-         *
-         * @param username Username given by the user.
-         * @param password Password given by the user.
-         * @param group Group to assign to the user.
-         */
-        public Identity registerWithGroup(String username, String password, Group group) {
-            if (identityRepository.findByUsername(username).isPresent()) {
-                throw new IllegalArgumentException("User already exists");
-            }
-            Identity identity = new Identity(username);
-            Authority authority = new PasswordAuthority(password);
-            identity.setAuthority(authority);
-            if (group == Group.USER){
-                new UserCredential(identity);
-                System.out.println("USER cree");
-
-            } else if (group == Group.ADMIN)  {
-                new AdminCredential(identity);
-                System.out.println("ADMIN cree");
-            }
-            return identityRepository.save(identity);
-        }
 
     /**
      * Gets the identity using a username.
@@ -138,19 +140,23 @@ public class AuthenticationService {
         return identityRepository.findByUsername(username);
     }
 
-
     /**
-     * @param token
-     * @return boolean if user with this token has admin credentials
+     * Checks if the user with the given token has admin credentials.
+     *
+     * @param token The token
+     * @return If user with the given token has admin credentials.
      */
     public boolean isAdminToken(String token) {
         Optional<Identity> identity = getIdentityFromToken(token);
         return identity.isPresent() && identity.get().hasAdminCredential();
     }
+
     /**
-     * @param username
-     * delete a user if user exist
-     * @return boolean if user has been deleted or not
+     * Deletes the identity using the username.
+     *
+     * @param username The username of the identity to delete.
+     *
+     * @return If user has been deleted or not.
      */
     public boolean deleteUser(String username) {
         Optional<Identity> identityOpt = getIdentity(username);
@@ -160,5 +166,4 @@ public class AuthenticationService {
         }
         return false;
     }
-
 }

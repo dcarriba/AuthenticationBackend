@@ -10,11 +10,10 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue("USER")
 public class UserCredential extends Credential{
 
-    public UserCredential(Identity identity){
-        super(identity,Group.USER);
+    public UserCredential() {
     }
 
-    public UserCredential() {
-
+    public UserCredential(Identity identity){
+        super(identity, Group.USER);
     }
 }

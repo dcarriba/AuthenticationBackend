@@ -25,11 +25,10 @@ public class Identity {
     private String username;
 
     // TODO: have multiple authorities and authority types
-    /** The identity's associated authority (i.e. password). */
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "authority_id", referencedColumnName = "id")
+    /** The authorities where this identity is associated to. */
+    @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private Authority authority;
+    private final Collection<Authority> authorities = new ArrayList<>();
 
     /** The credentials where this identity is associated to. */
     @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -107,17 +106,30 @@ public class Identity {
     }
     
     /**
-     * @return The authority.
+     * @return An unmodifiable view of the authorities.
      */
-    public Authority getAuthority() {
-        return authority;
+    public Collection<Authority> getAuthorities() {
+        return Collections.unmodifiableCollection(authorities);
     }
 
     /**
+     * Associates the identity to the given authority.
+     *
      * @param authority The authority.
      */
-    public void setAuthority(Authority authority) {
-        this.authority = authority;
+    public void addAuthority(Authority authority) {
+        authorities.add(authority);
+        authority.setIdentity(this);
+    }
+
+    /**
+     * Removes the association of the identity to the given authority.
+     *
+     * @param authority The authority.
+     */
+    public void removeAuthority(Authority authority) {
+        authorities.remove(authority);
+        authority.setIdentity(null);
     }
 
     /**
@@ -127,15 +139,16 @@ public class Identity {
         return Collections.unmodifiableCollection(credentials);
     }
 
+    @JsonIgnore
     public Group getCredentialGroup() {
-    return credentials.stream()
-            .findFirst()
-            .map(Credential::getGroup)
-            .orElse(null);
+        return credentials.stream()
+                .findFirst()
+                .map(Credential::getGroup)
+                .orElse(null);
     }
 
     public boolean hasAdminCredential() {
-    return credentials.stream().anyMatch(c -> Group.ADMIN.equals(c.getGroup()));
+        return credentials.stream().anyMatch(c -> Group.ADMIN.equals(c.getGroup()));
     }
 
     /**
@@ -189,6 +202,7 @@ public class Identity {
     public String toString() {
         return "Identity{" +
                 "uid=" + uid +
+                ", username='" + username + '\'' +
                 '}';
     }
 }
