@@ -2,6 +2,7 @@ package com.project.softwarearchi.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.softwarearchi.entity.credential.Credential;
+import com.project.softwarearchi.entity.authority.Authority;
 import com.project.softwarearchi.model.Group;
 
 import jakarta.persistence.*;
