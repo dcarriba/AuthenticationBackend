@@ -1,7 +1,8 @@
 package com.project.softwarearchi;
 
 import com.project.softwarearchi.entity.Authority;
-import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.credential.AdminCredential;
+import com.project.softwarearchi.entity.credential.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
@@ -18,7 +19,7 @@ public class SoftwareArchiProjectApplication {
 			if (identityRepository.findByUsername("admin").isEmpty()) {
 				Identity admin = new Identity("admin");
 				admin.setAuthority(new Authority("admin"));
-				admin.addCredential(new Credential(admin, Group.ADMIN));
+				admin.addCredential(new AdminCredential(admin));
 				identityRepository.save(admin);
 				System.out.println("Admin user created: admin/admin");
 			}

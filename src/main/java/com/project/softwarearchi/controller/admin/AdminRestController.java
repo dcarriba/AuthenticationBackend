@@ -1,7 +1,6 @@
 package com.project.softwarearchi.controller.admin;
 
 import com.project.softwarearchi.entity.Identity;
-import com.project.softwarearchi.entity.Credential;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,6 +1,6 @@
 package com.project.softwarearchi.repository;
 
-import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.credential.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import org.jspecify.annotations.NonNull;

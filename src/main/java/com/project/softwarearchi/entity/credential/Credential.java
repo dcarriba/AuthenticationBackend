@@ -1,5 +1,6 @@
-package com.project.softwarearchi.entity;
+package com.project.softwarearchi.entity.credential;
 
+import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import jakarta.persistence.*;
 
@@ -10,7 +11,9 @@ import jakarta.persistence.*;
  *  or maybe add classes implementing Group (?)
  */
 @Entity
-public class Credential {
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "credential_type", discriminatorType = DiscriminatorType.STRING)
+public abstract class Credential {
     /** The auto-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

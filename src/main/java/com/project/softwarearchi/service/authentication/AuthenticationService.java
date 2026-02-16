@@ -1,9 +1,11 @@
 package com.project.softwarearchi.service.authentication;
 
 import com.project.softwarearchi.entity.Authority;
-import com.project.softwarearchi.entity.Credential;
+import com.project.softwarearchi.entity.credential.AdminCredential;
+import com.project.softwarearchi.entity.credential.Credential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.entity.credential.UserCredential;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
@@ -42,7 +44,7 @@ public class AuthenticationService {
         identity.setAuthority(authority);
 
         // Create default credential for the identity
-        new Credential(identity);
+        new UserCredential(identity);
 
         return identityRepository.save(identity);
     }
@@ -116,7 +118,12 @@ public class AuthenticationService {
             Identity identity = new Identity(username);
             Authority authority = new Authority(password);
             identity.setAuthority(authority);
-            new Credential(identity, group);
+            if (group == Group.USER){
+                new UserCredential(identity);
+            } else if (group == Group.ADMIN)  {
+                new AdminCredential(identity);
+
+            }
             return identityRepository.save(identity);
         }
 
