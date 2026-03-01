@@ -116,4 +116,21 @@ public class AuthenticationRestController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    /**
+     * Verify email address
+     * GET /auth/verify?tokenId=xxx&t=yyy
+     */
+    @GetMapping("/verify")
+    public ResponseEntity<?> verifyEmail(@RequestParam String tokenId, @RequestParam String t) {
+        boolean verified = authenticationService.verifyEmail(tokenId, t);
+        
+        if (verified) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Email verified successfully! You can now log in.");
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.badRequest().body("Invalid or expired verification link");
+        }
+    }
 }

@@ -28,7 +28,8 @@ public class AdminRestController {
      * Register a new user
      * POST /admin/userregister
      * Header: "Authorization: TOKEN" 
-     * Body: {"username":"user1","password":"user1pass","group":"USER"}
+     * Body: {"username":"user1","email":"user@example.com","password":"user1pass","group":"USER"}
+     * Note: email is optional. If provided, a verification email will be sent.
      */
     @PostMapping("/userregister")
     public ResponseEntity<?> userRegister(
@@ -43,8 +44,8 @@ public class AdminRestController {
                 }
             }
 
-
             String username = request.get("username");
+            String email = request.get("email");
             String password = request.get("password");
             String groupStr = request.get("group");
 
@@ -59,10 +60,20 @@ public class AdminRestController {
                 return ResponseEntity.badRequest().body("Invalid group: " + groupStr);
             }
 
-            Identity identity = authenticationService.registerWithGroup(username, password, group);
-
+            Identity identity;
             Map<String, Object> response = new HashMap<>();
-            response.put("message", "User registered successfully");
+
+            // Si un email est fourni, utiliser l'inscription avec vérification email
+            if (email != null && !email.isBlank()) {
+                identity = authenticationService.registerWithEmailVerificationAndGroup(email, username, password, group);
+                response.put("message", "User registered. Verification email sent to " + email);
+                response.put("verified", identity.isVerified());
+            } else {
+                // Inscription classique sans email
+                identity = authenticationService.registerWithGroup(username, password, group);
+                response.put("message", "User registered successfully");
+            }
+
             response.put("identity", identity);
             response.put("group", group);
 

@@ -28,3 +28,11 @@ To run the Application use the following command:
 ```bash
 ./gradlew bootRun
 ```
+
+## Run Docker 
+
+To start docker use the following command: 
+
+```bash
+docker-compose up -d
+```

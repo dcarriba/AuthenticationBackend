@@ -21,6 +21,10 @@ public class Identity {
     @Id
     private UUID uid;
 
+    private  String email;
+
+    private boolean verified = false;
+
     /** The username of the identity. */
     private String username;
 
@@ -104,7 +108,23 @@ public class Identity {
     public void setUsername(String username) {
         this.username = username;
     }
-    
+
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public boolean isVerified() {
+        return verified;
+    }
+
+    public void setVerified(boolean verified) {
+        this.verified = verified;
+    }
     /**
      * @return An unmodifiable view of the authorities.
      */

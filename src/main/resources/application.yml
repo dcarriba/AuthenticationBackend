@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: SoftwareArchiProject
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  mq:
+    exchange: auth.events
+    queue:
+      user-registered: notification.user-registered
+      user-registered-dlq: notification.user-registered.dlq
+    rk:
+      userRegistered: auth.user-registered
+      emailVerified: auth.email-verified

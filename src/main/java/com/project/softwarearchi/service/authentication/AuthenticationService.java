@@ -1,5 +1,6 @@
 package com.project.softwarearchi.service.authentication;
 
+import com.project.softwarearchi.entity.VerificationToken;
 import com.project.softwarearchi.entity.credential.AdminCredential;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
@@ -8,11 +9,15 @@ import com.project.softwarearchi.entity.authority.PasswordAuthority;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
+import com.project.softwarearchi.repository.VerificationTokenRepository;
+import com.project.softwarearchi.service.event.EventPublisherService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * The {@link AuthenticationService} class is a service to handle authentication operations.
@@ -25,6 +30,128 @@ public class AuthenticationService {
 
     @Autowired
     private TokenRepository tokenRepository;
+
+    @Autowired
+    private VerificationTokenRepository verificationTokenRepository;
+
+    @Autowired
+    private EventPublisherService eventPublisher;
+
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+
+
+
+
+    public Identity registerWithEmailVerification(String email, String password) {
+        if (identityRepository.findByUsername(email).isPresent()) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        Identity identity = new Identity(email);
+        identity.setEmail(email);
+        identity.setVerified(false);
+
+        new PasswordAuthority(identity, password);
+
+        new UserCredential(identity);
+
+        identity = identityRepository.save(identity);
+
+        String tokenClear = UUID.randomUUID().toString();
+        String tokenHash = passwordEncoder.encode(tokenClear);
+
+        VerificationToken verificationToken = new VerificationToken(identity.getUid(), tokenHash);
+        verificationTokenRepository.save(verificationToken);
+
+        eventPublisher.publishUserRegistered(
+                identity.getUid(),
+                email,
+                verificationToken.getTokenId(),
+                tokenClear
+        );
+
+        return identity;
+    }
+
+    /**
+     * Registers a new user with email verification and specific group.
+     *
+     * @param email Email of the user.
+     * @param username Username of the user.
+     * @param password Password of the user.
+     * @param group Group to assign to the user.
+     */
+    public Identity registerWithEmailVerificationAndGroup(String email, String username, String password, Group group) {
+        // Vérifier si l'email ou le username existe déjà
+        if (identityRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+
+        Identity identity = new Identity(username);
+        identity.setEmail(email);
+        identity.setVerified(false);
+
+        new PasswordAuthority(identity, password);
+
+        // Créer le credential selon le groupe
+        if (group == Group.USER) {
+            new UserCredential(identity);
+        } else if (group == Group.ADMIN) {
+            new AdminCredential(identity);
+        }
+
+        identity = identityRepository.save(identity);
+
+        // Générer un token de vérification
+        String tokenClear = UUID.randomUUID().toString();
+        String tokenHash = passwordEncoder.encode(tokenClear);
+
+        VerificationToken verificationToken = new VerificationToken(identity.getUid(), tokenHash);
+        verificationTokenRepository.save(verificationToken);
+
+        // Publier l'événement UserRegistered
+        eventPublisher.publishUserRegistered(
+                identity.getUid(),
+                email,
+                verificationToken.getTokenId(),
+                tokenClear
+        );
+
+        return identity;
+    }
+
+    public boolean verifyEmail(String tokenId, String tokenClear) {
+        Optional<VerificationToken> tokenOpt = verificationTokenRepository.findByTokenId(tokenId);
+
+        if (tokenOpt.isEmpty()) {
+            return false;
+        }
+
+        VerificationToken verificationToken = tokenOpt.get();
+
+        if (verificationToken.isExpired()) {
+            verificationTokenRepository.delete(verificationToken);
+            return false;
+        }
+
+        if (!passwordEncoder.matches(tokenClear, verificationToken.getTokenHash())) {
+            return false;
+        }
+
+        Optional<Identity> identityOpt = identityRepository.findById(verificationToken.getUserId());
+        if (identityOpt.isPresent()) {
+            Identity identity = identityOpt.get();
+            identity.setVerified(true);
+            identityRepository.save(identity);
+
+            verificationTokenRepository.delete(verificationToken);
+
+            return true;
+        }
+
+        return false;
+    }
 
     /**
      * Registers a new user with credential and password.
