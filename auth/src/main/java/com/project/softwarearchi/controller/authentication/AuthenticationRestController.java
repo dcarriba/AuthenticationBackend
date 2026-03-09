@@ -2,6 +2,7 @@ package com.project.softwarearchi.controller.authentication;
 
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
+import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -47,6 +48,50 @@ public class AuthenticationRestController {
                     .body("Invalid username or password");
         }
     }
+
+
+
+
+    /**
+     * Register a new user
+     * POST /auth/register
+     * Body: {"username":"user1","email":"user@example.com","password":"user1pass"}
+     * The created account is automatically assigned the USER group.
+     */
+    @PostMapping("/register")
+    public ResponseEntity<?> userRegister(
+            @RequestBody Map<String, String> request) {
+        try {
+            String username = request.get("username");
+            String email = request.get("email");
+            String password = request.get("password");
+
+            if (username == null || password == null || email == null) {
+                return ResponseEntity.badRequest().body("Username, password and email are required");
+            }
+
+            Identity identity = authenticationService.registerWithEmailVerificationAndGroup(email, username, password, Group.USER);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User registered. Verification email sent to " + email);
+            response.put("verified", identity.isVerified());
+            response.put("identity", identity);
+            response.put("group", Group.USER);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Registration failed: " + e.getMessage());
+        }
+    }
+
+
+
+
+
+
 
     /**
      * Validate token

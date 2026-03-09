@@ -25,11 +25,11 @@ public class AdminRestController {
     // TODO: a default admin identity needs to exist where:
     //  username = admin, authority_password = admin, credential_group = Group.ADMIN
     /**
-     * Register a new user
+     * Register a new user (admin only)
      * POST /admin/userregister
-     * Header: "Authorization: TOKEN" 
+     * Header: "Authorization: Bearer TOKEN"
      * Body: {"username":"user1","email":"user@example.com","password":"user1pass","group":"USER"}
-     * Note: email is optional. If provided, a verification email will be sent.
+     * The created account is immediately verified (no email verification needed).
      */
     @PostMapping("/userregister")
     public ResponseEntity<?> userRegister(
@@ -42,6 +42,8 @@ public class AdminRestController {
                 if (!authenticationService.isAdminToken(token)) {
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
                 }
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization token is required");
             }
 
             String username = request.get("username");
@@ -49,33 +51,24 @@ public class AdminRestController {
             String password = request.get("password");
             String groupStr = request.get("group");
 
-            if (username == null || password == null || groupStr == null) {
-                return ResponseEntity.badRequest().body("Username, password and group are required");
+            if (username == null || password == null || email == null || groupStr == null) {
+                return ResponseEntity.badRequest().body("Username, email, password and group are required");
             }
 
             Group group;
             try {
-                group = Group.valueOf(groupStr);
+                group = Group.valueOf(groupStr.toUpperCase());
             } catch (IllegalArgumentException e) {
-                return ResponseEntity.badRequest().body("Invalid group: " + groupStr);
+                return ResponseEntity.badRequest().body("Invalid group: " + groupStr + ". Valid values: USER, ADMIN");
             }
 
-            Identity identity;
+            Identity identity = authenticationService.registerWithGroupVerified(email, username, password, group);
+
             Map<String, Object> response = new HashMap<>();
-
-            // Si un email est fourni, utiliser l'inscription avec vérification email
-            if (email != null && !email.isBlank()) {
-                identity = authenticationService.registerWithEmailVerificationAndGroup(email, username, password, group);
-                response.put("message", "User registered. Verification email sent to " + email);
-                response.put("verified", identity.isVerified());
-            } else {
-                // Inscription classique sans email
-                identity = authenticationService.registerWithGroup(username, password, group);
-                response.put("message", "User registered successfully");
-            }
-
+            response.put("message", "User registered successfully");
             response.put("identity", identity);
             response.put("group", group);
+            response.put("verified", identity.isVerified());
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {

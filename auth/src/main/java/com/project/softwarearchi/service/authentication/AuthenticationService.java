@@ -154,6 +154,35 @@ public class AuthenticationService {
     }
 
     /**
+     * Registers a new user with a specific group, email, and marks the account as already verified.
+     * No verification email is sent.
+     *
+     * @param email    Email of the user.
+     * @param username Username of the user.
+     * @param password Password of the user.
+     * @param group    Group to assign to the user.
+     */
+    public Identity registerWithGroupVerified(String email, String username, String password, Group group) {
+        if (identityRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+
+        Identity identity = new Identity(username);
+        identity.setEmail(email);
+        identity.setVerified(true);
+
+        new PasswordAuthority(identity, password);
+
+        if (group == Group.USER) {
+            new UserCredential(identity);
+        } else if (group == Group.ADMIN) {
+            new AdminCredential(identity);
+        }
+
+        return identityRepository.save(identity);
+    }
+
+    /**
      * Registers a new user with credential and password.
      *
      * @param username Username given by the user.
