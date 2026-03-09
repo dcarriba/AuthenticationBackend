@@ -17,21 +17,21 @@ Project for the course "Introduction to Software Architecture" at Universit√© C√
 
 ## Run Application
 
-To build the Application use the following command:
+To build all subprojects use the following command:
 
 ```bash
 ./gradlew build
 ```
 
-To run the Application use the following command:
+To run the Authentification Application use the following command:
 
 ```bash
-./gradlew bootRun
+./gradlew :auth:bootRun
 ```
 
 ## Run Docker 
 
-To start docker use the following command: 
+To start all Docker containers use the following command: 
 
 ```bash
 docker-compose up -d
