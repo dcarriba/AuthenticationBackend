@@ -52,7 +52,7 @@ public class RabbitMQConfig {
         return new Queue(queueUserRegisteredDlq, true);
     }
 
-    // Binding Queue → Exchange
+    // Binding Queue Exchange
     @Bean
     public Binding bindingUserRegistered(Queue userRegisteredQueue, TopicExchange authEventsExchange) {
         return BindingBuilder.bind(userRegisteredQueue)
@@ -60,7 +60,7 @@ public class RabbitMQConfig {
                 .with(rkUserRegistered);
     }
 
-    // Binding DLQ → DLX
+    // Binding DLQ DLX
     @Bean
     public Binding bindingUserRegisteredDlq(Queue userRegisteredDlq, DirectExchange deadLetterExchange) {
         return BindingBuilder.bind(userRegisteredDlq)

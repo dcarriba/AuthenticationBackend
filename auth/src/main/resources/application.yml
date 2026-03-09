@@ -20,5 +20,5 @@ app:
       user-registered: notification.user-registered
       user-registered-dlq: notification.user-registered.dlq
     rk:
-      userRegistered: auth.user-registered
-      emailVerified: auth.email-verified
+      user-registered: auth.user-registered
+      email-verified: auth.email-verified
