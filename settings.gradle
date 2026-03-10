@@ -1,3 +1,4 @@
 rootProject.name = 'softwarearchi'
 
 include "auth"
+include "notification"

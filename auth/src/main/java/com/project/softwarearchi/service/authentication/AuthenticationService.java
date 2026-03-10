@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -145,7 +146,32 @@ public class AuthenticationService {
         if (authority == null || !passwordEncoder.matches(password, authority.getHashedPassword())) {
             return Optional.empty();
         }
-        
+
+        if (!identity.isVerified()) {
+            List<VerificationToken> existingTokens = verificationTokenRepository.findByUserId(identity.getUid());
+            boolean hasValidToken = existingTokens.stream().anyMatch(t -> !t.isExpired());
+
+            if (hasValidToken) {
+                throw new IllegalStateException("Account not verified. Please check your email.");
+            } else {
+                existingTokens.forEach(verificationTokenRepository::delete);
+
+                String tokenClear = UUID.randomUUID().toString();
+                String tokenHash = passwordEncoder.encode(tokenClear);
+                VerificationToken newToken = new VerificationToken(identity.getUid(), tokenHash);
+                verificationTokenRepository.save(newToken);
+
+                eventPublisher.publishUserRegistered(
+                        identity.getUid(),
+                        identity.getEmail(),
+                        newToken.getTokenId(),
+                        tokenClear
+                );
+
+                throw new IllegalStateException("Verification link expired. A new verification email has been sent to " + identity.getEmail() + ".");
+            }
+        }
+
         Token token = new Token(identity);
         
         return Optional.of(token);
@@ -205,6 +231,13 @@ public class AuthenticationService {
         return identity.isPresent() && identity.get().hasAdminCredential();
     }
 
+    public boolean isVerified(String username){
+        Optional<Identity> identity = getIdentity(username);
+        if (identity.isPresent()){
+            return identity.get().isVerified();
+        }
+        return  false;
+    }
     /**
      * Deletes the identity using the username.
      *

@@ -62,7 +62,7 @@ public class AdminRestController {
                 return ResponseEntity.badRequest().body("Invalid group: " + groupStr + ". Valid values: USER, ADMIN");
             }
 
-            Identity identity = authenticationService.registerWithGroupVerified(email, username, password, group);
+            Identity identity = authenticationService.adminRegister(username, email, password, group);
 
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User registered successfully");

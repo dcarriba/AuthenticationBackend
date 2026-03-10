@@ -34,8 +34,14 @@ public class AuthenticationRestController {
         if (username == null || password == null) {
             return ResponseEntity.badRequest().body("Username and password are required");
         }
-        Optional<Token> token = authenticationService.authenticate(username, password);
-        
+
+        Optional<Token> token;
+        try {
+            token = authenticationService.authenticate(username, password);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        }
+
         if (token.isPresent()) {
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Authentication successful");
@@ -70,7 +76,7 @@ public class AuthenticationRestController {
                 return ResponseEntity.badRequest().body("Username, password and email are required");
             }
 
-            Identity identity = authenticationService.registerWithEmailVerificationAndGroup(email, username, password, Group.USER);
+            Identity identity = authenticationService.selfRegister(username, email, password);
 
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User registered. Verification email sent to " + email);

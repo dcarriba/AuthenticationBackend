@@ -4,13 +4,10 @@ import com.project.softwarearchi.entity.Identity;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
-
 @Entity
 @DiscriminatorValue("PASSWORD")
 public class PasswordAuthority extends Authority {
+
     /** The stored hashed password. */
     private String hashedPassword;
 
