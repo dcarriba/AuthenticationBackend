@@ -25,6 +25,7 @@ public class Identity {
 
     private boolean verified = false;
 
+    
     /** The username of the identity. */
     private String username;
 

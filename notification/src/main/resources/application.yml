@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: NotificationService
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
+server:
+  port: 8081
+
+app:
+  mq:
+    queue:
+      user-registered: notification.user-registered
+      user-registered-dlq: notification.user-registered.dlq
+  auth:
+    base-url: http://localhost:8080   
+    public-url: http://localhost:8080  
