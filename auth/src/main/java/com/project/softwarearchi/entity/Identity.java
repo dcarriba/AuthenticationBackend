@@ -21,12 +21,14 @@ public class Identity {
     @Id
     private UUID uid;
 
+    @Column(unique = true, nullable = false)
     private  String email;
 
     private boolean verified = false;
 
-    
+
     /** The username of the identity. */
+    @Column(unique = true, nullable = false)
     private String username;
 
     // TODO: have multiple authorities and authority types
