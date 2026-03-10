@@ -3,14 +3,13 @@ package com.project.softwarearchi.entity.authority;
 import com.project.softwarearchi.entity.Identity;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Entity
 @DiscriminatorValue("PASSWORD")
 public class PasswordAuthority extends Authority {
+    private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
+
     /** The stored hashed password. */
     private String hashedPassword;
 
@@ -47,19 +46,13 @@ public class PasswordAuthority extends Authority {
     }
 
     /**
-     * Hashes the password using SHA-256
+     * Hashes the password using BCrypt.
      *
      * @param password The password provided by the user.
-     * @return The hashed password.
+     * @return The BCrypt-hashed password.
      */
     private String hashPassword(String password) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes());
-            return Base64.getEncoder().encodeToString(hash);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Error hashing password", e);
-        }
+        return ENCODER.encode(password);
     }
 
     /**
@@ -74,8 +67,7 @@ public class PasswordAuthority extends Authority {
         if (!(object instanceof String passwordToVerify)) {
             throw new IllegalArgumentException("Password credentials must be a String");
         }
-        String hashedInput = hashPassword(passwordToVerify);
-        return hashedInput.equals(this.hashedPassword);
+        return ENCODER.matches(passwordToVerify, this.hashedPassword);
     }
 
     @Override
