@@ -11,8 +11,7 @@ import com.project.softwarearchi.repository.IdentityRepository;
 import com.project.softwarearchi.repository.TokenRepository;
 import com.project.softwarearchi.repository.VerificationTokenRepository;
 import com.project.softwarearchi.service.event.EventPublisherService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,100 +24,23 @@ import java.util.UUID;
 @Service
 @Transactional
 public class AuthenticationService {
-    @Autowired
-    private IdentityRepository identityRepository;
+    private final IdentityRepository identityRepository;
+    private final TokenRepository tokenRepository;
+    private final VerificationTokenRepository verificationTokenRepository;
+    private final EventPublisherService eventPublisher;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private TokenRepository tokenRepository;
-
-    @Autowired
-    private VerificationTokenRepository verificationTokenRepository;
-
-    @Autowired
-    private EventPublisherService eventPublisher;
-
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-
-
-
-
-
-    public Identity registerWithEmailVerification(String email, String password) {
-        if (identityRepository.findByUsername(email).isPresent()) {
-            throw new IllegalArgumentException("Email already exists");
-        }
-
-        Identity identity = new Identity(email);
-        identity.setEmail(email);
-        identity.setVerified(false);
-
-        new PasswordAuthority(identity, password);
-
-        new UserCredential(identity);
-
-        identity = identityRepository.save(identity);
-
-        String tokenClear = UUID.randomUUID().toString();
-        String tokenHash = passwordEncoder.encode(tokenClear);
-
-        VerificationToken verificationToken = new VerificationToken(identity.getUid(), tokenHash);
-        verificationTokenRepository.save(verificationToken);
-
-        eventPublisher.publishUserRegistered(
-                identity.getUid(),
-                email,
-                verificationToken.getTokenId(),
-                tokenClear
-        );
-
-        return identity;
-    }
-
-    /**
-     * Registers a new user with email verification and specific group.
-     *
-     * @param email Email of the user.
-     * @param username Username of the user.
-     * @param password Password of the user.
-     * @param group Group to assign to the user.
-     */
-    public Identity registerWithEmailVerificationAndGroup(String email, String username, String password, Group group) {
-        // Vérifier si l'email ou le username existe déjà
-        if (identityRepository.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException("Username already exists");
-        }
-
-        Identity identity = new Identity(username);
-        identity.setEmail(email);
-        identity.setVerified(false);
-
-        new PasswordAuthority(identity, password);
-
-        // Créer le credential selon le groupe
-        if (group == Group.USER) {
-            new UserCredential(identity);
-        } else if (group == Group.ADMIN) {
-            new AdminCredential(identity);
-        }
-
-        identity = identityRepository.save(identity);
-
-        // Générer un token de vérification
-        String tokenClear = UUID.randomUUID().toString();
-        String tokenHash = passwordEncoder.encode(tokenClear);
-
-        VerificationToken verificationToken = new VerificationToken(identity.getUid(), tokenHash);
-        verificationTokenRepository.save(verificationToken);
-
-        // Publier l'événement UserRegistered
-        eventPublisher.publishUserRegistered(
-                identity.getUid(),
-                email,
-                verificationToken.getTokenId(),
-                tokenClear
-        );
-
-        return identity;
+    public AuthenticationService(
+            IdentityRepository identityRepository,
+            TokenRepository tokenRepository,
+            VerificationTokenRepository verificationTokenRepository,
+            EventPublisherService eventPublisher,
+            PasswordEncoder passwordEncoder) {
+        this.identityRepository = identityRepository;
+        this.tokenRepository = tokenRepository;
+        this.verificationTokenRepository = verificationTokenRepository;
+        this.eventPublisher = eventPublisher;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public boolean verifyEmail(String tokenId, String tokenClear) {
@@ -153,49 +75,50 @@ public class AuthenticationService {
         return false;
     }
 
-    /**
-     * Registers a new user with credential and password.
-     *
-     * @param username Username given by the user.
-     * @param password Password given by the user.
-     */
-    public Identity register(String username, String password) {
-        if (identityRepository.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException("User already exists");
-        }
-        
-        // Create identity and authority
+    private Identity buildIdentity(String username, String email, String password, Group group) {
         Identity identity = new Identity(username);
-        new PasswordAuthority(identity, password);
-
-        // Create default credential for the identity
-        new UserCredential(identity);
-
+        identity.setEmail(email);
+        new PasswordAuthority(identity, passwordEncoder.encode(password));
+        if (group == Group.ADMIN) {
+            new AdminCredential(identity);
+        } else {
+            new UserCredential(identity);
+        }
         return identityRepository.save(identity);
     }
 
-    /**
-     * Registers a new user with credential, password and group.
-     *
-     * @param username Username given by the user.
-     * @param password Password given by the user.
-     * @param group Group to assign to the user.
-     */
-    public Identity registerWithGroup(String username, String password, Group group) {
+    private void issueVerificationToken(Identity identity) {
+        String tokenClear = UUID.randomUUID().toString();
+        VerificationToken verificationToken = new VerificationToken(
+                identity.getUid(),
+                passwordEncoder.encode(tokenClear)
+        );
+        verificationTokenRepository.save(verificationToken);
+        eventPublisher.publishUserRegistered(
+                identity.getUid(),
+                identity.getEmail(),
+                verificationToken.getTokenId(),
+                tokenClear
+        );
+    }
+
+    public Identity selfRegister(String username, String email, String password) {
         if (identityRepository.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException("User already exists");
+            throw new IllegalArgumentException("Username already exists");
         }
+        Identity identity = buildIdentity(username, email, password, Group.USER);
+        identity.setVerified(false);
+        issueVerificationToken(identity);
+        return identity;
+    }
 
-        Identity identity = new Identity(username);
-        new PasswordAuthority(identity, password);
-
-        if (group == Group.USER){
-            new UserCredential(identity);
-        } else if (group == Group.ADMIN)  {
-            new AdminCredential(identity);
+    public Identity adminRegister(String username, String email, String password, Group group) {
+        if (identityRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("Username already exists");
         }
-
-        return identityRepository.save(identity);
+        Identity identity = buildIdentity(username, email, password, group);
+        identity.setVerified(true);
+        return identity;
     }
 
     /**
@@ -219,7 +142,7 @@ public class AuthenticationService {
                 .findFirst()
                 .orElse(null);
         
-        if (authority == null || !authority.verify(password)) {
+        if (authority == null || !passwordEncoder.matches(password, authority.getHashedPassword())) {
             return Optional.empty();
         }
         
@@ -233,6 +156,7 @@ public class AuthenticationService {
      *
      * @return If the token is valid.
      */
+    @Transactional(readOnly = true)
     public boolean validateToken(String tokenValue) {
         return tokenRepository.findById(tokenValue)
                 .map(Token::isValid)
@@ -244,6 +168,7 @@ public class AuthenticationService {
      *
      * @param tokenValue The token value.
      */
+    @Transactional(readOnly = true)
     public Optional<Identity> getIdentityFromToken(String tokenValue) {
         return tokenRepository.findById(tokenValue)
                 .map(Token::getIdentity);
@@ -263,6 +188,7 @@ public class AuthenticationService {
      *
      * @param username The username given by the user.
      */
+    @Transactional(readOnly = true)
     public Optional<Identity> getIdentity(String username) {
         return identityRepository.findByUsername(username);
     }
@@ -273,6 +199,7 @@ public class AuthenticationService {
      * @param token The token
      * @return If user with the given token has admin credentials.
      */
+    @Transactional(readOnly = true)
     public boolean isAdminToken(String token) {
         Optional<Identity> identity = getIdentityFromToken(token);
         return identity.isPresent() && identity.get().hasAdminCredential();

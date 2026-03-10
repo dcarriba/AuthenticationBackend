@@ -58,11 +58,4 @@ public abstract class Authority {
         this.identity = identity;
     }
 
-    /**
-     * Verify method.
-     * 
-     * @param object The object to verify.
-     * @return True if the verification is successful.
-     */
-    public abstract boolean verify(Object object);
 }
