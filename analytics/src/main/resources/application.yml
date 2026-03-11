@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: AnalyticsService
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+  port: 8082
+
+app:
+  mq:
+    exchange: auth.events
+    queue:
+      email-verified: analytics.email-verified
+    rk:
+      email-verified: auth.email-verified

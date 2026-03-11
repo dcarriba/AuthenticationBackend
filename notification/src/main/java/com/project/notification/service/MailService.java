@@ -1,15 +1,20 @@
 package com.project.notification.service;
 
+import com.project.notification.NotificationApplication;
 import com.project.notification.event.UserRegisteredEvent;
+import com.project.notification.listener.NotificationListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class MailService {
 
     private final JavaMailSender mailSender;
+    private static final Logger logger = LoggerFactory.getLogger(MailService.class);
 
     @Value("${app.auth.public-url}")
     private String authPublicUrl;
@@ -46,7 +51,6 @@ public class MailService {
 
         mailSender.send(message);
 
-        System.out.printf("[MailService] Email de vérification envoyé à %s (eventId=%s)%n",
-                event.getEmail(), event.getEventId());
+        logger.info("Verification email sent to {} (eventId={})", event.getEmail(), event.getEventId());
     }
 }

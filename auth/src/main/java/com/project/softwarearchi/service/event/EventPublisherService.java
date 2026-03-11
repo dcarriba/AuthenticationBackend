@@ -1,5 +1,6 @@
 package com.project.softwarearchi.service.event;
 
+import com.project.softwarearchi.event.EmailVerifiedEvent;
 import com.project.softwarearchi.event.UserRegisteredEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,9 @@ public class EventPublisherService {
     @Value("${app.mq.rk.user-registered}")
     private String rkUserRegistered;
 
+    @Value("${app.mq.rk.email-verified}")
+    private String rkEmailVerified;
+
     public EventPublisherService(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
@@ -37,5 +41,17 @@ public class EventPublisherService {
 
         logger.info("Published UserRegistered event: eventId={}, userId={}, email={}",
                 event.getEventId(), userId, email);
+    }
+
+    public void publishEmailVerified(UUID userId) {
+        EmailVerifiedEvent event = new EmailVerifiedEvent(userId);
+
+        rabbitTemplate.convertAndSend(exchange, rkEmailVerified, event, message -> {
+            message.getMessageProperties().setHeader("x-correlation-id", UUID.randomUUID().toString());
+            message.getMessageProperties().setHeader("x-schema-version", 1);
+            return message;
+        });
+
+        logger.info("Published EmailVerified event: eventId={}, userId={}", event.getEventId(), userId);
     }
 }

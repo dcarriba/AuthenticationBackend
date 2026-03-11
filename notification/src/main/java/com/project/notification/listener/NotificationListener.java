@@ -4,11 +4,14 @@ import com.project.notification.event.UserRegisteredEvent;
 import com.project.notification.service.MailService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class NotificationListener {
 
     private final MailService mailService;
+    private static final Logger logger = LoggerFactory.getLogger(NotificationListener.class);
 
     public NotificationListener(MailService mailService) {
         this.mailService = mailService;
@@ -22,11 +25,10 @@ public class NotificationListener {
      * Si une exception est levée, le message est rejeté et envoyé en DLQ
      * (configurée côté auth service).
      */
-    @RabbitListener(queues = "${app.mq.queue.user-registered}")
+    @RabbitListener(queues = "${app.mq.queue.user-registered}", containerFactory = "rabbitListenerContainerFactory")
     public void onUserRegistered(UserRegisteredEvent event) {
-        System.out.printf("[NotificationListener] Événement reçu : userId=%s, email=%s%n",
-                event.getUserId(), event.getEmail());
 
+        logger.info("Event received: userId={}, email={}", event.getUserId(), event.getEmail());
         mailService.sendVerificationEmail(event);
     }
 }

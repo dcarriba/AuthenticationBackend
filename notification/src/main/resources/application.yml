@@ -7,6 +7,9 @@ spring:
     port: 5672
     username: guest
     password: guest
+    listener:
+      simple:
+        default-requeue-rejected: false
 
   mail:
     host: localhost

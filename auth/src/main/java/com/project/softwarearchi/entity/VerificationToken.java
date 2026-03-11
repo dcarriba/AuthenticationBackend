@@ -22,6 +22,17 @@ public class VerificationToken {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    public boolean isConsumed() {
+        return consumed;
+    }
+
+    public void setConsumed(boolean consumed) {
+        this.consumed = consumed;
+    }
+
+    @Column(nullable = false)
+    private boolean consumed = false;
+
     public VerificationToken() {
         this.tokenId = UUID.randomUUID().toString();
         this.createdAt = LocalDateTime.now();

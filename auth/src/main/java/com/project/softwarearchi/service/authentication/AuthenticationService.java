@@ -53,6 +53,10 @@ public class AuthenticationService {
 
         VerificationToken verificationToken = tokenOpt.get();
 
+        if (verificationToken.isConsumed()) {
+            return true;
+        }
+
         if (verificationToken.isExpired()) {
             verificationTokenRepository.delete(verificationToken);
             return false;
@@ -66,9 +70,11 @@ public class AuthenticationService {
         if (identityOpt.isPresent()) {
             Identity identity = identityOpt.get();
             identity.setVerified(true);
+            eventPublisher.publishEmailVerified(identity.getUid());
             identityRepository.save(identity);
 
-            verificationTokenRepository.delete(verificationToken);
+            verificationToken.setConsumed(true);
+            verificationTokenRepository.save(verificationToken);
 
             return true;
         }
