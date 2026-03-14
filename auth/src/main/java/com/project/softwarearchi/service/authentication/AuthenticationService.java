@@ -8,6 +8,7 @@ import com.project.softwarearchi.entity.credential.UserCredential;
 import com.project.softwarearchi.entity.authority.PasswordAuthority;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.repository.IdentityRepository;
+import com.project.softwarearchi.utils.StringVerificator;
 import com.project.softwarearchi.repository.TokenRepository;
 import com.project.softwarearchi.repository.VerificationTokenRepository;
 import com.project.softwarearchi.service.event.EventPublisherService;
@@ -110,9 +111,16 @@ public class AuthenticationService {
     }
 
     public Identity selfRegister(String username, String email, String password) {
-        if (identityRepository.findByUsername(username).isPresent()) {
+        if (!StringVerificator.isValidUsername(username))
+            throw new IllegalArgumentException("Invalid username format");
+        if (!StringVerificator.isValidEmail(email))
+            throw new IllegalArgumentException("Invalid email format");
+        if (!StringVerificator.isValidPassword(password))
+            throw new IllegalArgumentException("Password must be at least 8 characters with a special character");
+        if (identityRepository.findByUsername(username).isPresent())
             throw new IllegalArgumentException("Username already exists");
-        }
+        if (identityRepository.findByEmail(email).isPresent())
+            throw new IllegalArgumentException("Email already exists");
         Identity identity = buildIdentity(username, email, password, Group.USER);
         identity.setVerified(false);
         issueVerificationToken(identity);
@@ -120,9 +128,16 @@ public class AuthenticationService {
     }
 
     public Identity adminRegister(String username, String email, String password, Group group) {
-        if (identityRepository.findByUsername(username).isPresent()) {
+        if (!StringVerificator.isValidUsername(username))
+            throw new IllegalArgumentException("Invalid username format");
+        if (!StringVerificator.isValidEmail(email))
+            throw new IllegalArgumentException("Invalid email format");
+        if (!StringVerificator.isValidPassword(password))
+            throw new IllegalArgumentException("Password must be at least 8 characters with a special character");
+        if (identityRepository.findByUsername(username).isPresent())
             throw new IllegalArgumentException("Username already exists");
-        }
+        if (identityRepository.findByEmail(email).isPresent())
+            throw new IllegalArgumentException("Email already exists");
         Identity identity = buildIdentity(username, email, password, group);
         identity.setVerified(true);
         return identity;

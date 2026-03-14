@@ -9,4 +9,5 @@ import java.util.UUID;
 
 public interface IdentityRepository extends CrudRepository<@NonNull Identity, @NonNull UUID> {
     Optional<Identity> findByUsername(String username);
+    Optional<Identity> findByEmail(String email);
 }
