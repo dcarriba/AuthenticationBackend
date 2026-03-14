@@ -27,7 +27,7 @@ public class SoftwareArchiProjectApplication {
                 new PasswordAuthority(admin, passwordEncoder.encode("admin"));
 				new AdminCredential(admin);
 				identityRepository.save(admin);
-				logger.info("Admin identity created: username=admin");
+				logger.info("Admin identity created: username=admin, password=admin");
 			}
 		};
 	}

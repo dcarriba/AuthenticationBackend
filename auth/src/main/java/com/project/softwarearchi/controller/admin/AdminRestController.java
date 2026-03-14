@@ -30,7 +30,6 @@ public class AdminRestController {
     @Autowired
     private AuthenticationService authenticationService;
 
-
     /**
      * Register a new user (admin only)
      * POST /admin/userregister
@@ -81,8 +80,7 @@ public class AdminRestController {
             AdminRegisterResponse response = new AdminRegisterResponse(
                     "User registered successfully",
                     IdentityResponse.from(identity),
-                    group,
-                    identity.isVerified()
+                    group
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -94,17 +92,17 @@ public class AdminRestController {
         }
     }
 
-  /**
-   * 
-   * Delete a user 
-   * DELETE /admin/userdelete
-   * HEADER : "Authorization: TOKEN"
-   * BODY : {"username":"USER"}
-   * 
-   * @param authHeader
-   * @param request
-   * @return
-   */
+    /**
+     * 
+     * Delete a user 
+     * DELETE /admin/userdelete
+     * HEADER : "Authorization: TOKEN"
+     * BODY : {"username":"USER"}
+     * 
+     * @param authHeader
+     * @param request
+     * @return
+     */
     @DeleteMapping("/userdelete")
         @Operation(summary = "Delete user")
         @ApiResponses({
@@ -150,5 +148,4 @@ public class AdminRestController {
                     .body(new ErrorResponse("Delete failed: " + e.getMessage()));
         }
     }
-
 }

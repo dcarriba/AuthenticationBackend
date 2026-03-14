@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record AdminRegisterResponse(
         @Schema(example = "User registered successfully") String message,
         IdentityResponse identity,
-        @Schema(example = "USER") Group group,
-        @Schema(example = "true") boolean verified
+        @Schema(example = "USER") Group group
 ) {
 }

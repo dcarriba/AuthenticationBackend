@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record RegisterResponse(
 	@Schema(example = "User registered. Verification email sent to user1@example.com") String message,
 	IdentityResponse identity,
-	@Schema(example = "USER") Group group,
-	@Schema(example = "false") boolean verified
+	@Schema(example = "USER") Group group
 ) {
 }

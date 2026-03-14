@@ -1,38 +1,27 @@
 # SoftwareArchiProject
 
-Project for the course "Introduction to Software Architecture" at Université Côte d'Azur
+Projet pour le cours de "Introduction to Software Architecture" du Master 1 Informatique de l'Université Côte d'Azur
 
-## Authors 
+## Auteurs 
+
+Groupe 7
 
 - DITER Justin
 - DI PLACIDO Bence
 - CARRIBA NOSRATI Daniel
 
-## Dependencies
+## Dépendances
 
-- Java is required <br>
-  Java version 21 is highly recommended, as the project was build and tested with Java 21
+- Docker est requis
 
-- Gradle Wrapper is included, no separate Gradle installation is required.
+## Compilation et exécution
 
-## Run Application
-
-To build all subprojects use the following command:
+Pour lancer le projet, utilisez la commande suivante :
 
 ```bash
-./gradlew build
+docker compose --project-name software_archi_gr7 up -d --build
 ```
 
-To run the Authentification Application use the following command:
+## Utilisation
 
-```bash
-./gradlew :auth:bootRun
-```
-
-## Run Docker 
-
-To start all Docker containers use the following command: 
-
-```bash
-docker-compose up -d
-```
+Une fois le projet lancé, retrouvez plus d'information concernant l'API sur http://localhost:8080/swagger-ui/index.html#/

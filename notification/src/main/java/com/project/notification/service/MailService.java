@@ -1,8 +1,6 @@
 package com.project.notification.service;
 
-import com.project.notification.NotificationApplication;
 import com.project.notification.event.UserRegisteredEvent;
-import com.project.notification.listener.NotificationListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

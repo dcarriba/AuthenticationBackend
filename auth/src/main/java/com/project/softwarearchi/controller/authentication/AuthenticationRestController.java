@@ -82,9 +82,6 @@ public class AuthenticationRestController {
         }
     }
 
-
-
-
     /**
      * Register a new user
      * POST /auth/register
@@ -119,8 +116,7 @@ public class AuthenticationRestController {
             RegisterResponse response = new RegisterResponse(
                     "User registered. Verification email sent to " + email,
                     IdentityResponse.from(identity),
-                    Group.USER,
-                    identity.isVerified()
+                    Group.USER
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -131,12 +127,6 @@ public class AuthenticationRestController {
                     .body(new ErrorResponse("Registration failed: " + e.getMessage()));
         }
     }
-
-
-
-
-
-
 
     /**
      * Validate token
