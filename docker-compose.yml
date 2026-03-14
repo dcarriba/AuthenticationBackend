@@ -69,6 +69,22 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  service-a:
+    build:
+      context: .
+      dockerfile: Dockerfile.service-a
+    container_name: service-a
+    ports:
+      - "8001:8001"
+
+  service-b:
+    build:
+      context: .
+      dockerfile: Dockerfile.service-b
+    container_name: service-b
+    ports:
+      - "8002:8002"
+
   nginx:
     image: nginx:latest
     container_name: nginx
@@ -78,3 +94,5 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
     depends_on:
       - auth
+      - service-a
+      - service-b

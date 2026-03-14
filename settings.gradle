@@ -3,4 +3,5 @@ rootProject.name = 'softwarearchi_groupe7'
 include "auth"
 include "notification"
 include 'analytics'
-
+include 'service-a'
+include 'service-b'
