@@ -72,9 +72,7 @@ public class AuthenticationRestController {
             String email = request.get("email");
             String password = request.get("password");
 
-            if (username == null || password == null || email == null) {
-                return ResponseEntity.badRequest().body("Username, password and email are required");
-            }
+
 
             Identity identity = authenticationService.selfRegister(username, email, password);
 

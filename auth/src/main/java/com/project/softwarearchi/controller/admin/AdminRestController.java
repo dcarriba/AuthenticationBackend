@@ -19,11 +19,7 @@ public class AdminRestController {
     @Autowired
     private AuthenticationService authenticationService;
 
-    // TODO: verify if the user doing this request is actually an admin.
-    //  The admin will have to login using username = admin and password = admin to receive its token
-    //  verify if the token provided in the post request is a token of an admin identity
-    // TODO: a default admin identity needs to exist where:
-    //  username = admin, authority_password = admin, credential_group = Group.ADMIN
+
     /**
      * Register a new user (admin only)
      * POST /admin/userregister
@@ -51,9 +47,6 @@ public class AdminRestController {
             String password = request.get("password");
             String groupStr = request.get("group");
 
-            if (username == null || password == null || email == null || groupStr == null) {
-                return ResponseEntity.badRequest().body("Username, email, password and group are required");
-            }
 
             Group group;
             try {

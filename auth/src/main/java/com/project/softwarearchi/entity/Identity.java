@@ -31,7 +31,7 @@ public class Identity {
     @Column(unique = true, nullable = false)
     private String username;
 
-    // TODO: have multiple authorities and authority types
+
     /** The authorities where this identity is associated to. */
     @OneToMany(mappedBy = "identity", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore

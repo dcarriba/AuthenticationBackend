@@ -6,9 +6,6 @@ import jakarta.persistence.*;
 
 /**
  * The {@link Credential} class represents "what" the user has, role/access definitions
- * <p>
- * TODO: maybe add more fields than just group to define role/access definitions (?)
- *  or maybe add classes implementing Group (?)
  */
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
