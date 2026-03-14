@@ -1,18 +1,24 @@
 package com.project.softwarearchi.controller.admin;
 
 import com.project.softwarearchi.dto.admin.AdminRegisterRequest;
+import com.project.softwarearchi.dto.admin.AdminRegisterResponse;
 import com.project.softwarearchi.dto.admin.DeleteUserRequest;
+import com.project.softwarearchi.dto.admin.DeleteUserResponse;
+import com.project.softwarearchi.dto.authentication.IdentityResponse;
+import com.project.softwarearchi.dto.common.ErrorResponse;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
@@ -30,6 +36,23 @@ public class AdminRestController {
      * The created account is immediately verified (no email verification needed).
      */
     @PostMapping("/userregister")
+        @Operation(summary = "Admin register user")
+        @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "User registered",
+                content = @Content(schema = @Schema(implementation = AdminRegisterResponse.class), examples = @ExampleObject(value = "{" +
+                    "\"message\":\"User registered successfully\"," +
+                    "\"identity\":{\"uid\":\"4f98d7ed-9070-4a8a-aef2-9893873f8b8e\",\"username\":\"user2\",\"email\":\"user2@example.com\",\"verified\":true}," +
+                    "\"group\":\"USER\"," +
+                    "\"verified\":true}"))),
+            @ApiResponse(responseCode = "400", description = "Bad request",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Missing token",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Forbidden",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Server error",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        })
     public ResponseEntity<?> userRegister(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody AdminRegisterRequest request) {
@@ -38,10 +61,10 @@ public class AdminRestController {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 String token = authHeader.substring(7);
                 if (!authenticationService.isAdminToken(token)) {
-                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse("Admin privileges required"));
                 }
             } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization token is required");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Authorization token is required"));
             }
 
             String username = request.username();
@@ -51,19 +74,19 @@ public class AdminRestController {
 
             Identity identity = authenticationService.adminRegister(username, email, password, groupStr);
             Group group = identity.getCredentialGroup();
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "User registered successfully");
-            response.put("identity", identity);
-            response.put("group", group);
-            response.put("verified", identity.isVerified());
+            AdminRegisterResponse response = new AdminRegisterResponse(
+                    "User registered successfully",
+                    IdentityResponse.from(identity),
+                    group,
+                    identity.isVerified()
+            );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Registration failed: " + e.getMessage());
+                    .body(new ErrorResponse("Registration failed: " + e.getMessage()));
         }
     }
 
@@ -79,6 +102,21 @@ public class AdminRestController {
    * @return
    */
     @DeleteMapping("/userdelete")
+        @Operation(summary = "Delete user")
+        @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User deleted",
+                content = @Content(schema = @Schema(implementation = DeleteUserResponse.class), examples = @ExampleObject(value = "{\"message\":\"User deleted successfully\"}"))),
+            @ApiResponse(responseCode = "400", description = "Bad request",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Missing token",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Forbidden",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "User not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Server error",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        })
     public ResponseEntity<?> deleteUser(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody DeleteUserRequest request) {
@@ -87,24 +125,24 @@ public class AdminRestController {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 String token = authHeader.substring(7);
                 if (!authenticationService.isAdminToken(token)) {
-                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse("Admin privileges required"));
                 }
             } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization token is required");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Authorization token is required"));
             }
 
             String username = request.username();
             boolean deleted = authenticationService.deleteUser(username);
             if (deleted) {
-                return ResponseEntity.ok("User deleted successfully");
+                return ResponseEntity.ok(new DeleteUserResponse("User deleted successfully"));
             } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("User not found"));
             }
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Delete failed: " + e.getMessage());
+                    .body(new ErrorResponse("Delete failed: " + e.getMessage()));
         }
     }
 
