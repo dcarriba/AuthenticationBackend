@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: ServiceB
+
+server:
+  port: 8002
