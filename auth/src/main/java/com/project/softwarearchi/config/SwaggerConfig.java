@@ -14,11 +14,11 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI authOpenAPI() {
         return new OpenAPI()
-            .components(new Components()
-                .addSecuritySchemes("bearerAuth", new SecurityScheme()
-                    .type(SecurityScheme.Type.HTTP)
-                    .scheme("bearer")
-                    .bearerFormat("JWT")))
+                .components(new Components()
+                        .addSecuritySchemes("bearerAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")))
                 .info(new Info()
                         .title("Auth API")
                         .description("API for authentication and identity management")
