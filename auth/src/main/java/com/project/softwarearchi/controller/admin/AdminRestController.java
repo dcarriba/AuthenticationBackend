@@ -5,6 +5,9 @@ import com.project.softwarearchi.dto.admin.DeleteUserRequest;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +33,9 @@ public class AdminRestController {
      * The created account is immediately verified (no email verification needed).
      */
     @PostMapping("/userregister")
+    @Operation(summary = "Admin registers a user", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<?> userRegister(
+            @Parameter(hidden = true)
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody AdminRegisterRequest request) {
         try {
@@ -79,7 +84,9 @@ public class AdminRestController {
    * @return
    */
     @DeleteMapping("/userdelete")
+    @Operation(summary = "Admin deletes a user", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<?> deleteUser(
+            @Parameter(hidden = true)
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody DeleteUserRequest request) {
         try {
