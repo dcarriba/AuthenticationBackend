@@ -1,4 +1,4 @@
-rootProject.name = 'softwarearchi'
+rootProject.name = 'softwarearchi_groupe7'
 
 include "auth"
 include "notification"

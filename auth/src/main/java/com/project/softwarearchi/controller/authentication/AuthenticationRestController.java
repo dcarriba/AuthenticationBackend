@@ -1,5 +1,8 @@
 package com.project.softwarearchi.controller.authentication;
 
+import com.project.softwarearchi.dto.authentication.LoginRequest;
+import com.project.softwarearchi.dto.authentication.LogoutRequest;
+import com.project.softwarearchi.dto.authentication.RegisterRequest;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.entity.Token;
 import com.project.softwarearchi.model.Group;
@@ -27,9 +30,9 @@ public class AuthenticationRestController {
      * Body: { "username": "username", "password": "password" }
      */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-        String username = request.get("username");
-        String password = request.get("password");
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        String username = request.username();
+        String password = request.password();
         
         if (username == null || password == null) {
             return ResponseEntity.badRequest().body("Username and password are required");
@@ -66,11 +69,11 @@ public class AuthenticationRestController {
      */
     @PostMapping("/register")
     public ResponseEntity<?> userRegister(
-            @RequestBody Map<String, String> request) {
+            @RequestBody RegisterRequest request) {
         try {
-            String username = request.get("username");
-            String email = request.get("email");
-            String password = request.get("password");
+            String username = request.username();
+            String email = request.email();
+            String password = request.password();
 
 
 
@@ -123,8 +126,8 @@ public class AuthenticationRestController {
      * Body: { "token": "xyz" }
      */
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(@RequestBody Map<String, String> request) {
-        String token = request.get("token");
+    public ResponseEntity<?> logout(@RequestBody LogoutRequest request) {
+        String token = request.token();
         
         if (token == null) {
             return ResponseEntity.badRequest().body("Token is required");

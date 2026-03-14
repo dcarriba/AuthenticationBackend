@@ -127,7 +127,18 @@ public class AuthenticationService {
         return identity;
     }
 
-    public Identity adminRegister(String username, String email, String password, Group group) {
+    public Identity adminRegister(String username, String email, String password, String groupStr) {
+        if (groupStr == null) {
+            throw new IllegalArgumentException("Group is required");
+        }
+
+        Group group;
+        try {
+            group = Group.valueOf(groupStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid group. Valid values: USER, ADMIN");
+        }
+
         if (!StringVerificator.isValidUsername(username))
             throw new IllegalArgumentException("Invalid username format");
         if (!StringVerificator.isValidEmail(email))
@@ -267,6 +278,9 @@ public class AuthenticationService {
      * @return If user has been deleted or not.
      */
     public boolean deleteUser(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required");
+        }
         Optional<Identity> identityOpt = getIdentity(username);
         if (identityOpt.isPresent()) {
             identityRepository.delete(identityOpt.get());

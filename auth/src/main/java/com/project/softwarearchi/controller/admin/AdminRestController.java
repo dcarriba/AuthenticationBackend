@@ -1,5 +1,7 @@
 package com.project.softwarearchi.controller.admin;
 
+import com.project.softwarearchi.dto.admin.AdminRegisterRequest;
+import com.project.softwarearchi.dto.admin.DeleteUserRequest;
 import com.project.softwarearchi.entity.Identity;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
@@ -30,7 +32,7 @@ public class AdminRestController {
     @PostMapping("/userregister")
     public ResponseEntity<?> userRegister(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
-            @RequestBody Map<String, String> request) {
+            @RequestBody AdminRegisterRequest request) {
         try {
             // Vérification admin
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
@@ -42,20 +44,13 @@ public class AdminRestController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization token is required");
             }
 
-            String username = request.get("username");
-            String email = request.get("email");
-            String password = request.get("password");
-            String groupStr = request.get("group");
+            String username = request.username();
+            String email = request.email();
+            String password = request.password();
+            String groupStr = request.group();
 
-
-            Group group;
-            try {
-                group = Group.valueOf(groupStr.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                return ResponseEntity.badRequest().body("Invalid group: " + groupStr + ". Valid values: USER, ADMIN");
-            }
-
-            Identity identity = authenticationService.adminRegister(username, email, password, group);
+            Identity identity = authenticationService.adminRegister(username, email, password, groupStr);
+            Group group = identity.getCredentialGroup();
 
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User registered successfully");
@@ -86,23 +81,30 @@ public class AdminRestController {
     @DeleteMapping("/userdelete")
     public ResponseEntity<?> deleteUser(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
-            @RequestBody Map<String, String> request) {
-        // Vérifie que le token est admin
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
-            if (!authenticationService.isAdminToken(token)) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+            @RequestBody DeleteUserRequest request) {
+        try {
+            // Vérifie que le token est admin
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                String token = authHeader.substring(7);
+                if (!authenticationService.isAdminToken(token)) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Admin privileges required");
+                }
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization token is required");
             }
-        }
-        String username = request.get("username");
-        if (username == null) {
-            return ResponseEntity.badRequest().body("Username is required");
-        }
-        boolean deleted = authenticationService.deleteUser(username);
-        if (deleted) {
-            return ResponseEntity.ok("User deleted successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+
+            String username = request.username();
+            boolean deleted = authenticationService.deleteUser(username);
+            if (deleted) {
+                return ResponseEntity.ok("User deleted successfully");
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            }
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Delete failed: " + e.getMessage());
         }
     }
 
