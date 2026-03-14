@@ -283,6 +283,9 @@ public class AuthenticationService {
         }
         Optional<Identity> identityOpt = getIdentity(username);
         if (identityOpt.isPresent()) {
+            if (identityOpt.get().hasAdminCredential()) {
+                throw new IllegalStateException("Admin users cannot be deleted");
+            }
             identityRepository.delete(identityOpt.get());
             return true;
         }
