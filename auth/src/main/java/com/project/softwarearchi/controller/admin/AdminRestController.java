@@ -54,6 +54,7 @@ public class AdminRestController {
                 content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
         })
     public ResponseEntity<?> userRegister(
+            @Parameter(hidden = true)
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody AdminRegisterRequest request) {
         try {
@@ -118,6 +119,7 @@ public class AdminRestController {
                 content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
         })
     public ResponseEntity<?> deleteUser(
+            @Parameter(hidden = true)
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody DeleteUserRequest request) {
         try {
