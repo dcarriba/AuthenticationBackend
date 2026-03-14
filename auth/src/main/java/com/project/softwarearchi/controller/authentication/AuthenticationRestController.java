@@ -106,15 +106,16 @@ public class AuthenticationRestController {
     @GetMapping("/validate")
     public ResponseEntity<?> validateToken(@RequestParam String token) {
         boolean isValid = authenticationService.validateToken(token);
-        
-        Map<String, Object> response = new HashMap<>();
-        response.put("valid", isValid);
-        
-        if (isValid) {
-            Optional<Identity> identity = authenticationService.getIdentityFromToken(token);
-            identity.ifPresent(id -> response.put("identity", id));
+
+        if (!isValid) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("valid", false));
         }
-        
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("valid", true);
+        Optional<Identity> identity = authenticationService.getIdentityFromToken(token);
+        identity.ifPresent(id -> response.put("identity", id));
+
         return ResponseEntity.ok(response);
     }
 

@@ -23,6 +23,7 @@ public class SoftwareArchiProjectApplication {
 			if (identityRepository.findByUsername("admin").isEmpty()) {
 				Identity admin = new Identity("admin");
 				admin.setEmail("admin@softwarearchi.com");
+				admin.setVerified(true);
                 new PasswordAuthority(admin, passwordEncoder.encode("admin"));
 				new AdminCredential(admin);
 				identityRepository.save(admin);
