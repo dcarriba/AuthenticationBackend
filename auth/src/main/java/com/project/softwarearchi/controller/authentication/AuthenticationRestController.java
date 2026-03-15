@@ -14,6 +14,8 @@ import com.project.softwarearchi.entity.Token;
 import com.project.softwarearchi.model.Group;
 import com.project.softwarearchi.service.authentication.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -209,6 +211,7 @@ public class AuthenticationRestController {
      */
     @GetMapping("/identity/{username}")
         @Operation(summary = "Get identity")
+        @SecurityRequirement(name = "bearerAuth")
         @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Identity returned",
                 content = @Content(schema = @Schema(implementation = IdentityResponse.class))),
@@ -218,7 +221,7 @@ public class AuthenticationRestController {
                 content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Identity not found\"}")))
         })
     public ResponseEntity<?> getIdentity(@PathVariable String username,
-                                         @RequestHeader(value = "Authorization", required = false) String authHeader) {
+                                         @Parameter(hidden = true) @RequestHeader(value = "Authorization", required = false) String authHeader) {
         Optional<Identity> identity = Optional.empty();
 
         // Simple token validation from Authorization header
