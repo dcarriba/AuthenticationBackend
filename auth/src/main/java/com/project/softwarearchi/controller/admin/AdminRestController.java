@@ -50,8 +50,7 @@ public class AdminRestController {
                 content = @Content(schema = @Schema(implementation = AdminRegisterResponse.class), examples = @ExampleObject(value = "{" +
                     "\"message\":\"User registered successfully\"," +
                     "\"identity\":{\"uid\":\"4f98d7ed-9070-4a8a-aef2-9893873f8b8e\",\"username\":\"user2\",\"email\":\"user2@example.com\",\"verified\":true}," +
-                    "\"group\":\"USER\"," +
-                    "\"verified\":true}"))),
+                    "\"group\":\"USER\"}"))),
             @ApiResponse(responseCode = "400", description = "Bad request",
                 content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Username already exists\"}"))),
             @ApiResponse(responseCode = "401", description = "Missing token",
