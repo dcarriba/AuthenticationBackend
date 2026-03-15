@@ -232,6 +232,9 @@ public class AuthenticationRestController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
             }
             identity = authenticationService.getIdentityFromToken(token);
+        }else {
+            logger.warn(" no token provided");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Authorization token is required"));
         }
 
         if (identity.isPresent()) {
