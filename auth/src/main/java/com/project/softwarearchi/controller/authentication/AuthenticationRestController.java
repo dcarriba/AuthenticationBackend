@@ -23,6 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -30,7 +32,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/auth")
 public class AuthenticationRestController {
-    
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthenticationRestController.class);
     @Autowired
     private AuthenticationService authenticationService;
 
@@ -121,8 +124,10 @@ public class AuthenticationRestController {
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
+            logger.warn("Registration rejected: {}", e.getMessage());
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
+            logger.error("Registration error: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Registration failed: " + e.getMessage()));
         }
@@ -198,6 +203,7 @@ public class AuthenticationRestController {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             if (!authenticationService.validateToken(token)) {
+                logger.warn("Unauthorized access to identity/{} - invalid token", username);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
             }
             identity = authenticationService.getIdentityFromToken(token);
@@ -207,6 +213,7 @@ public class AuthenticationRestController {
             if (Objects.equals(username, identity.get().getUsername())) {
                 return ResponseEntity.ok(IdentityResponse.from(identity.get()));
             } else {
+                logger.warn("Unauthorized access to identity/{} - token belongs to different user", username);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
             }
         } else {

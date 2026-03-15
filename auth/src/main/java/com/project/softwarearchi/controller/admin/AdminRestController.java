@@ -21,12 +21,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/admin")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminRestController {
 
+    private static final Logger logger = LoggerFactory.getLogger(AdminRestController.class);
     @Autowired
     private AuthenticationService authenticationService;
 
@@ -64,9 +67,11 @@ public class AdminRestController {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 String token = authHeader.substring(7);
                 if (!authenticationService.isAdminToken(token)) {
+                    logger.warn("Admin register denied - insufficient privileges");
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse("Admin privileges required"));
                 }
             } else {
+                logger.warn("Admin register denied - no token provided");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Authorization token is required"));
             }
 
@@ -85,8 +90,10 @@ public class AdminRestController {
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
+            logger.warn("Admin register rejected: {}", e.getMessage());
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
+            logger.error("Admin register error: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Registration failed: " + e.getMessage()));
         }
@@ -128,9 +135,11 @@ public class AdminRestController {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 String token = authHeader.substring(7);
                 if (!authenticationService.isAdminToken(token)) {
+                    logger.warn("Admin delete denied - insufficient privileges");
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse("Admin privileges required"));
                 }
             } else {
+                logger.warn("Admin delete denied - no token provided");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Authorization token is required"));
             }
 
@@ -142,8 +151,10 @@ public class AdminRestController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("User not found"));
             }
         } catch (IllegalArgumentException e) {
+            logger.warn("Admin delete rejected: {}", e.getMessage());
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
+            logger.error("Admin delete error: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Delete failed: " + e.getMessage()));
         }
