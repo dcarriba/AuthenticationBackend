@@ -1,19 +1,44 @@
 services:
 
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d authdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   rabbitmq:
     image: rabbitmq:3.11-management
     container_name: rabbitmq
     ports:
       - "5672:5672"   # AMQP
-      - "15672:15672" # Management UI (http://localhost:15672  guest/guest)
+      - "15672:15672" # Management UI (http://localhost:15672  admin/admin)
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    ports:
+      - "8888:8080"
+    depends_on:
+      - postgres
 
   mailhog:
     image: mailhog/mailhog
@@ -32,8 +57,15 @@ services:
       - "8080:8080"
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/authdb
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_RABBITMQ_USERNAME: admin
+      SPRING_RABBITMQ_PASSWORD: admin
     depends_on:
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
   notification:
@@ -45,6 +77,8 @@ services:
       - "8081:8081"
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: admin
+      SPRING_RABBITMQ_PASSWORD: admin
       SPRING_MAIL_HOST: mailhog
       APP_AUTH_BASE_URL: http://auth:8080      
       APP_AUTH_PUBLIC_URL: http://localhost:8080  
@@ -63,6 +97,8 @@ services:
       - "8082:8082"
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: admin
+      SPRING_RABBITMQ_PASSWORD: admin
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -94,3 +130,6 @@ services:
       - auth
       - service-a
       - service-b
+
+volumes:
+  postgres_data:

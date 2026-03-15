@@ -1,17 +1,25 @@
 spring:
   application:
     name: SoftwareArchiProject
-  
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/authdb}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
   rabbitmq:
     host: localhost
     port: 5672
-    username: guest
-    password: guest
-  
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    username: admin
+    password: admin
 
 app:
   mq:
