@@ -32,10 +32,16 @@ public class AdminRestController {
 
     /**
      * Register a new user (admin only)
+     * 
      * POST /admin/userregister
      * Header: "Authorization: Bearer TOKEN"
      * Body: {"username":"user1","email":"user@example.com","password":"user1pass","group":"USER"}
+     * 
      * The created account is immediately verified (no email verification needed).
+     *
+     * @param authHeader Authorization header containing a Bearer token
+     * @param request request payload containing username, email, password, and group
+     * @return 201 when registration succeeds, or an error response otherwise
      */
     @PostMapping("/userregister")
         @Operation(summary = "Admin register user")
@@ -47,13 +53,13 @@ public class AdminRestController {
                     "\"group\":\"USER\"," +
                     "\"verified\":true}"))),
             @ApiResponse(responseCode = "400", description = "Bad request",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Username already exists\"}"))),
             @ApiResponse(responseCode = "401", description = "Missing token",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Authorization token is required\"}"))),
             @ApiResponse(responseCode = "403", description = "Forbidden",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Admin privileges required\"}"))),
             @ApiResponse(responseCode = "500", description = "Server error",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Registration failed: ...\"}")))
         })
     public ResponseEntity<?> userRegister(
             @Parameter(hidden = true)
@@ -93,15 +99,15 @@ public class AdminRestController {
     }
 
     /**
+     * Delete a user (admin only)
      * 
-     * Delete a user 
      * DELETE /admin/userdelete
-     * HEADER : "Authorization: TOKEN"
-     * BODY : {"username":"USER"}
-     * 
-     * @param authHeader
-     * @param request
-     * @return
+     * Header: "Authorization: Bearer TOKEN"
+     * Body: {"username":"user1"}
+     *
+     * @param authHeader Authorization header containing a Bearer token
+     * @param request request payload containing the username to delete
+     * @return 200 when deletion succeeds, or an error response otherwise
      */
     @DeleteMapping("/userdelete")
         @Operation(summary = "Delete user")
@@ -109,15 +115,15 @@ public class AdminRestController {
             @ApiResponse(responseCode = "200", description = "User deleted",
                 content = @Content(schema = @Schema(implementation = DeleteUserResponse.class), examples = @ExampleObject(value = "{\"message\":\"User deleted successfully\"}"))),
             @ApiResponse(responseCode = "400", description = "Bad request",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Username is required\"}"))),
             @ApiResponse(responseCode = "401", description = "Missing token",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Authorization token is required\"}"))),
             @ApiResponse(responseCode = "403", description = "Forbidden",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Admin privileges required\"}"))),
             @ApiResponse(responseCode = "404", description = "User not found",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"User not found\"}"))),
             @ApiResponse(responseCode = "500", description = "Server error",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Delete failed: ...\"}")))
         })
     public ResponseEntity<?> deleteUser(
             @Parameter(hidden = true)
