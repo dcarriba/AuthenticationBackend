@@ -23,6 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -30,14 +32,19 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/auth")
 public class AuthenticationRestController {
-    
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthenticationRestController.class);
     @Autowired
     private AuthenticationService authenticationService;
 
     /**
      * Login - authenticate user and get token
+     *
      * POST /auth/login
      * Body: { "username": "username", "password": "password" }
+     *
+     * @param request request payload containing username and password
+     * @return 200 with token when authentication succeeds, or an error response otherwise
      */
     @PostMapping("/login")
         @Operation(summary = "Login")
@@ -52,7 +59,7 @@ public class AuthenticationRestController {
             @ApiResponse(responseCode = "401", description = "Invalid credentials",
                 content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Invalid username or password\"}"))),
             @ApiResponse(responseCode = "403", description = "Forbidden",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Forbidden\"}")))
         })
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         String username = request.username();
@@ -84,9 +91,14 @@ public class AuthenticationRestController {
 
     /**
      * Register a new user
+     *
      * POST /auth/register
      * Body: {"username":"user1","email":"user@example.com","password":"user1pass"}
+     * 
      * The created account is automatically assigned the USER group.
+     *
+     * @param request request payload containing username, email, and password
+     * @return 201 when registration succeeds, or an error response otherwise
      */
     @PostMapping("/register")
         @Operation(summary = "Register")
@@ -95,12 +107,11 @@ public class AuthenticationRestController {
                 content = @Content(schema = @Schema(implementation = RegisterResponse.class), examples = @ExampleObject(value = "{" +
                     "\"message\":\"User registered. Verification email sent to user1@example.com\"," +
                     "\"identity\":{\"uid\":\"4f98d7ed-9070-4a8a-aef2-9893873f8b8e\",\"username\":\"user1\",\"email\":\"user1@example.com\",\"verified\":false}," +
-                    "\"group\":\"USER\"," +
-                    "\"verified\":false}"))),
+                    "\"group\":\"USER\"}"))),
             @ApiResponse(responseCode = "400", description = "Bad request",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Bad request\"}"))),
             @ApiResponse(responseCode = "500", description = "Server error",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Registration failed: ...\"}")))
         })
     public ResponseEntity<?> userRegister(
             @RequestBody RegisterRequest request) {
@@ -108,8 +119,6 @@ public class AuthenticationRestController {
             String username = request.username();
             String email = request.email();
             String password = request.password();
-
-
 
             Identity identity = authenticationService.selfRegister(username, email, password);
 
@@ -120,9 +129,12 @@ public class AuthenticationRestController {
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
         } catch (IllegalArgumentException e) {
+            logger.warn("Registration rejected: {}", e.getMessage());
             return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
+            logger.error("Registration error: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Registration failed: " + e.getMessage()));
         }
@@ -130,7 +142,11 @@ public class AuthenticationRestController {
 
     /**
      * Validate token
+     *
      * GET /auth/validate?token=xyz
+     *
+     * @param token access token to validate
+     * @return 200 with validation details when token is valid, or 401 when invalid
      */
     @GetMapping("/validate")
         @Operation(summary = "Validate token")
@@ -140,7 +156,7 @@ public class AuthenticationRestController {
                     "\"valid\":true," +
                     "\"identity\":{\"uid\":\"4f98d7ed-9070-4a8a-aef2-9893873f8b8e\",\"username\":\"user1\",\"email\":\"user1@example.com\",\"verified\":true}}"))),
             @ApiResponse(responseCode = "401", description = "Token invalid",
-                content = @Content(schema = @Schema(implementation = TokenValidationResponse.class), examples = @ExampleObject(value = "{\"valid\":false}")))
+                content = @Content(schema = @Schema(implementation = TokenValidationResponse.class), examples = @ExampleObject(value = "{\"valid\":false,\"identity\":null}")))
         })
     public ResponseEntity<?> validateToken(@RequestParam String token) {
         boolean isValid = authenticationService.validateToken(token);
@@ -155,8 +171,12 @@ public class AuthenticationRestController {
 
     /**
      * Logout
+     *
      * POST /auth/logout
      * Body: { "token": "xyz" }
+     *
+     * @param request request payload containing the token to invalidate
+     * @return 200 when logout succeeds, or an error response otherwise
      */
     @PostMapping("/logout")
         @Operation(summary = "Logout")
@@ -179,7 +199,13 @@ public class AuthenticationRestController {
 
     /**
      * Get identity by credential
+     *
      * GET /auth/identity/{credentialStr}
+     * Header: "Authorization: Bearer TOKEN" (optional)
+     *
+     * @param username username path variable to resolve
+     * @param authHeader optional Authorization header with Bearer token
+     * @return 200 with identity when authorized, or an error response otherwise
      */
     @GetMapping("/identity/{username}")
         @Operation(summary = "Get identity")
@@ -187,8 +213,9 @@ public class AuthenticationRestController {
             @ApiResponse(responseCode = "200", description = "Identity returned",
                 content = @Content(schema = @Schema(implementation = IdentityResponse.class))),
             @ApiResponse(responseCode = "401", description = "Unauthorized",
-                content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Not found")
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Invalid or expired token\"}"))),
+            @ApiResponse(responseCode = "404", description = "Not found",
+                content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject(value = "{\"message\":\"Identity not found\"}")))
         })
     public ResponseEntity<?> getIdentity(@PathVariable String username,
                                          @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -198,6 +225,7 @@ public class AuthenticationRestController {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             if (!authenticationService.validateToken(token)) {
+                logger.warn("Unauthorized access to identity/{} - invalid token", username);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
             }
             identity = authenticationService.getIdentityFromToken(token);
@@ -207,6 +235,7 @@ public class AuthenticationRestController {
             if (Objects.equals(username, identity.get().getUsername())) {
                 return ResponseEntity.ok(IdentityResponse.from(identity.get()));
             } else {
+                logger.warn("Unauthorized access to identity/{} - token belongs to different user", username);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
             }
         } else {
@@ -216,7 +245,12 @@ public class AuthenticationRestController {
 
     /**
      * Verify email address
+     *
      * GET /auth/verify?tokenId=xxx&t=yyy
+     *
+     * @param tokenId
+     * @param t
+     * @return 200 when verification succeeds, or 400 if link is invalid or expired
      */
     @GetMapping("/verify")
         @Operation(summary = "Verify email")

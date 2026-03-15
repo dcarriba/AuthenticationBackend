@@ -1,5 +1,7 @@
 package com.project.softwarearchi.service.authentication;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.project.softwarearchi.entity.VerificationToken;
 import com.project.softwarearchi.entity.credential.AdminCredential;
 import com.project.softwarearchi.entity.Identity;
@@ -31,6 +33,7 @@ public class AuthenticationService {
     private final VerificationTokenRepository verificationTokenRepository;
     private final EventPublisherService eventPublisher;
     private final PasswordEncoder passwordEncoder;
+    private static final Logger logger = LoggerFactory.getLogger(AuthenticationService.class);
 
     public AuthenticationService(
             IdentityRepository identityRepository,
@@ -49,21 +52,25 @@ public class AuthenticationService {
         Optional<VerificationToken> tokenOpt = verificationTokenRepository.findByTokenId(tokenId);
 
         if (tokenOpt.isEmpty()) {
+            logger.warn("Email verification failed - token not found: tokenId={}", tokenId);
             return false;
         }
 
         VerificationToken verificationToken = tokenOpt.get();
 
         if (verificationToken.isConsumed()) {
+            logger.info("Email verification idempotent - token already consumed: tokenId={}", tokenId);
             return true;
         }
 
         if (verificationToken.isExpired()) {
+            logger.warn("Email verification failed - token expired: tokenId={}", tokenId);
             verificationTokenRepository.delete(verificationToken);
             return false;
         }
 
         if (!passwordEncoder.matches(tokenClear, verificationToken.getTokenHash())) {
+            logger.warn("Email verification failed - invalid token: tokenId={}", tokenId);
             return false;
         }
 
@@ -77,6 +84,7 @@ public class AuthenticationService {
             verificationToken.setConsumed(true);
             verificationTokenRepository.save(verificationToken);
 
+            logger.info("Email verified: userId={}", identity.getUid());
             return true;
         }
 
@@ -111,6 +119,9 @@ public class AuthenticationService {
     }
 
     public Identity selfRegister(String username, String email, String password) {
+
+        logger.info("Self-registration attempt: username={}, email={}", username, email);
+
         if (!StringVerificator.isValidUsername(username))
             throw new IllegalArgumentException("Invalid username format");
         if (!StringVerificator.isValidEmail(email))
@@ -124,10 +135,12 @@ public class AuthenticationService {
         Identity identity = buildIdentity(username, email, password, Group.USER);
         identity.setVerified(false);
         issueVerificationToken(identity);
+        logger.info("User self-registered: username={}, uid={}", identity.getUsername(), identity.getUid());
         return identity;
     }
 
     public Identity adminRegister(String username, String email, String password, String groupStr) {
+        logger.info("Admin registration attempt: username={}, email={}, group={}", username, email, groupStr);
         if (groupStr == null) {
             throw new IllegalArgumentException("Group is required");
         }
@@ -151,6 +164,7 @@ public class AuthenticationService {
             throw new IllegalArgumentException("Email already exists");
         Identity identity = buildIdentity(username, email, password, group);
         identity.setVerified(true);
+        logger.info("User registered by admin: username={}, uid={}, group={}", identity.getUsername(), identity.getUid(), group);
         return identity;
     }
 
@@ -162,9 +176,11 @@ public class AuthenticationService {
      * @return The generated token.
      */
     public Optional<Token> authenticate(String username, String password) {
+        logger.info("Login attempt: username={}", username);
         Optional<Identity> identityOpt = identityRepository.findByUsername(username);
         
         if (identityOpt.isEmpty()) {
+            logger.warn("Login failed - unknown username: username={}", username);
             return Optional.empty();
         }
         
@@ -176,6 +192,7 @@ public class AuthenticationService {
                 .orElse(null);
         
         if (authority == null || !passwordEncoder.matches(password, authority.getHashedPassword())) {
+            logger.warn("Login failed - invalid password: username={}", username);
             return Optional.empty();
         }
 
@@ -184,6 +201,7 @@ public class AuthenticationService {
             boolean hasValidToken = existingTokens.stream().anyMatch(t -> !t.isExpired());
 
             if (hasValidToken) {
+                logger.warn("Login blocked - account not verified: username={}", username);
                 throw new IllegalStateException("Account not verified. Please check your email.");
             } else {
                 existingTokens.forEach(verificationTokenRepository::delete);
@@ -199,13 +217,15 @@ public class AuthenticationService {
                         newToken.getTokenId(),
                         tokenClear
                 );
+                logger.info("Verification email resent - expired token: username={}, email={}", username, identity.getEmail());
 
                 throw new IllegalStateException("Verification link expired. A new verification email has been sent to " + identity.getEmail() + ".");
             }
         }
 
         Token token = new Token(identity);
-        
+        logger.info("Login successful: username={}", username);
+
         return Optional.of(token);
     }
 
@@ -238,6 +258,7 @@ public class AuthenticationService {
      * @param tokenValue The token value.
      */
     public void logout(String tokenValue) {
+        logger.info("Logout: token={}...", tokenValue.substring(0, Math.min(8, tokenValue.length())));
         tokenRepository.deleteById(tokenValue);
     }
 
@@ -283,9 +304,14 @@ public class AuthenticationService {
         }
         Optional<Identity> identityOpt = getIdentity(username);
         if (identityOpt.isPresent()) {
+            if (identityOpt.get().hasAdminCredential()) {
+                throw new IllegalStateException("Admin users cannot be deleted");
+            }
             identityRepository.delete(identityOpt.get());
+            logger.info("User deleted: username={}", username);
             return true;
         }
+        logger.warn("Delete failed - user not found: username={}", username);
         return false;
     }
 }
