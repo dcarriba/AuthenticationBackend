@@ -1,10 +1,8 @@
-# SoftwareArchiProject
+# Authentication Backend Project
 
 Projet pour le cours de "Introduction to Software Architecture" du Master 1 Informatique de l'Université Côte d'Azur
 
 ## Auteurs
-
-Groupe 7
 
 - DITER Justin
 - DI PLACIDO Bence
